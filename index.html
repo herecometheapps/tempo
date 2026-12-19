@@ -31,7 +31,11 @@ button{cursor:pointer}
 .app{max-width:1140px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(130px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 
 /* header */
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:26px}
+.acct{position:relative;font-weight:600}
+.acct i{position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);background:#9BC27A}
+.acct i.saving{background:#F7B866}.acct i.error{background:#E5604F}
+.msg{font-size:14px;margin:12px 0 0;color:var(--muted)}.msg.err{color:#C0392B}
 .brand{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:-.04em}
 .logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(#C8C9F6 0 25%,#F6DE84 0 50%,#F3B4E4 0 75%,#B9DDE8 0);display:grid;place-items:center;animation:spin 14s linear infinite}
 .logo::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
@@ -164,6 +168,10 @@ button{cursor:pointer}
 .bill td{padding:9px 0;border-top:1px solid rgba(0,0,0,.08)}
 .bill td.n,.bill th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
 .bill tfoot td{font-weight:600;border-top:1.5px solid rgba(0,0,0,.25)}
+.bill tr.cat td{font-weight:600;padding-top:16px;border-top:none}
+.bill tr.cat td span{float:right;font-weight:500;opacity:.6;font-size:13px}
+.bill tr.cat + tr td{border-top:none}
+.pick.cats button{padding:8px 14px;font-size:13px}
 .strike{opacity:.45;text-decoration:line-through}
 .monthnav{display:flex;align-items:center;gap:8px}
 
@@ -196,7 +204,9 @@ button{cursor:pointer}
 .confetti{position:fixed;width:12px;height:12px;z-index:59;pointer-events:none;border-radius:3px}
 
 .foot{margin-top:40px;text-align:center;font-size:13px;color:var(--muted)}
-.foot button{margin:0 6px}
+.foot button.link{margin:0 6px}
+.foot .btn{margin:4px}
+select.field{appearance:none;cursor:pointer}
 
 @media print{
   body{background:#fff}
@@ -212,6 +222,8 @@ button{cursor:pointer}
 <div class="app">
   <header class="top">
     <div class="brand"><div class="logo"></div>tempo</div>
+    <span class="spacer"></span>
+    <span id="account"></span>
     <button class="round" data-act="add-entry" title="Ajouter du temps à la main" aria-label="Ajouter du temps à la main">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     </button>
@@ -221,16 +233,28 @@ button{cursor:pointer}
 <nav class="nav" id="nav"></nav>
 <div id="modal-root"></div>
 
+<script src="config.js"></script>
 <script>
 /* ---------- constantes ---------- */
-const KEY = 'tempo-v1';
+const DEMO_KEY = 'tempo-v1';
+let KEY = DEMO_KEY; // devient tempo-user-<id> une fois connectée
+const CFG = window.TEMPO_CONFIG || {};
+const cloud = {on: !!(CFG.supabaseUrl && CFG.supabaseKey), sb:null, user:null, timer:null, dirty:false, syncedAt:null, status:'ok'};
+
 const COLORS = ['#C8C9F6','#F6DE84','#B9DDE8','#F7B866','#F3B4E4','#BCC98E','#F7A99A','#DCD3C2'];
 const EMOJIS = ['🌙','🍋','🌊','🍊','🌸','🌿','🍓','🐚','☕️','🎨','✨','🪴','🧁','🦋','🍄','🎈'];
 const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const DAYS_S = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 const DAYS_L = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 const MIN = 60000;
-const eur = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const CURRENCIES = [['EUR','€ Euro'],['USD','$ Dollar US'],['GBP','£ Livre'],['CHF','CHF Franc suisse'],['CAD','$ CA Dollar canadien']];
+const fmts = {};
+const money = (v, cur = 'EUR') => (fmts[cur] ||= new Intl.NumberFormat('fr-FR',{style:'currency',currency:cur,maximumFractionDigits:0})).format(v);
+const cur = c => c.currency || 'EUR';
+function moneyTotals(list){ // additionne par devise : on ne mélange pas des € et des $
+  const t = {}; list.forEach(x => t[cur(x.c)] = (t[cur(x.c)]||0) + x.amount);
+  return Object.entries(t).map(([k,v]) => money(v,k)).join(' + ');
+}
 const num = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
 
 const I = {
@@ -244,6 +268,7 @@ const I = {
   people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>',
   chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>',
   dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg>',
   print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>',
 };
 
@@ -272,16 +297,16 @@ function demo(){
   let seed = 7;
   const rnd = () => { seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; };
   const clients = [
-    {id:'c1', name:'Maison Lumen', color:COLORS[0], emoji:'🌙', rate:55},
-    {id:'c2', name:'Atelier Brume', color:COLORS[1], emoji:'🍋', rate:60},
-    {id:'c3', name:'Studio Pépin', color:COLORS[4], emoji:'🌸', rate:50},
-    {id:'c4', name:'Café Ondine', color:COLORS[5], emoji:'☕️', rate:45},
+    {id:'c1', name:'Maison Lumen', color:COLORS[0], emoji:'🌙', rate:55, cats:['Identité','Decks']},
+    {id:'c2', name:'Atelier Brume', color:COLORS[1], emoji:'🍋', rate:60, cats:['Packaging','Marketing/Ads']},
+    {id:'c3', name:'Studio Pépin', color:COLORS[4], emoji:'🌸', rate:50, cats:['Social','Site web']},
+    {id:'c4', name:'Café Ondine', color:COLORS[5], emoji:'☕️', rate:45, currency:'CHF', cats:[]},
   ];
   const tasks = {
-    c1:['Logo · recherches','Moodboard','Charte graphique','Réunion client'],
-    c2:['Packaging · déclinaisons','Étiquettes','Retouches','Appel de suivi'],
-    c3:['Posts Instagram','Maquette site','Retouches site'],
-    c4:['Menu & carte','Signalétique','Échanges mails'],
+    c1:[['Identité','Logo · recherches'],['Identité','Moodboard'],['Identité','Charte graphique'],['Decks','Deck investisseurs'],['','Réunion client']],
+    c2:[['Packaging','Boîte cadeau'],['Packaging','Étiquettes'],['Marketing/Ads','Black Friday'],['Marketing/Ads','Bannières Noël'],['','Appel de suivi']],
+    c3:[['Social','Posts Instagram'],['Site web','Maquette accueil'],['Site web','Retouches site']],
+    c4:[['','Menu & carte'],['','Signalétique'],['','Échanges mails']],
   };
   const entries = [];
   const now = Date.now();
@@ -298,26 +323,38 @@ function demo(){
       const m = short ? 3 + Math.floor(rnd()*10) : 20 + Math.floor(rnd()*140);
       const start = t.getTime(), end = start + m*MIN;
       if (end > now) break;
-      entries.push({id:uid(), clientId:c.id, task:list[Math.floor(rnd()*list.length)], start, end});
+      const [cat, task] = list[Math.floor(rnd()*list.length)];
+      entries.push({id:uid(), clientId:c.id, cat, task, start, end});
       t = new Date(end + (10 + Math.floor(rnd()*50))*MIN);
       if (t.getHours() === 12) t.setHours(13, 45);
     }
   }
-  return {clients, entries, running:null, settings:{step:15, mode:'up', scope:'task', ignore:5, minBill:0}};
+  return {demo:true, clients, entries, running:null, settings:{step:15, mode:'up', scope:'task', ignore:5, minBill:0}};
 }
 function load(){
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.clients)) return s; } catch(e){}
   return demo();
 }
 let state = load();
-const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); queuePush(); };
 save();
 
 const ui = {
-  view:'chrono', day:dayKey(Date.now()), draft:'', client:state.clients[0]?.id,
+  view:'chrono', day:dayKey(Date.now()), draft:'', client:state.clients[0]?.id, cat:'',
   month:(()=>{ const d = new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })(),
 };
-const client = id => state.clients.find(c => c.id === id) || {name:'Client supprimé', color:'#DDD', emoji:'❔', rate:0};
+const client = id => state.clients.find(c => c.id === id) || {name:'Client supprimé', color:'#DDD', emoji:'❔', rate:0, cats:[]};
+const normalize = () => state.clients.forEach(c => c.cats ||= []);
+normalize();
+const catLabel = e => e.cat ? ` · ${e.cat}` : '';
+function catPick(c, selected, act, light){
+  if (!c || !c.id) return '';
+  return `<div class="pick cats ${light?'light':''}">
+    <button class="${!selected?'on':''}" style="--c:${c.color}" data-act="${act}" data-v="">Sans catégorie</button>
+    ${(c.cats||[]).map(k => `<button class="${k===selected?'on':''}" style="--c:${c.color}" data-act="${act}" data-v="${esc(k)}">${esc(k)}</button>`).join('')}
+    <button data-act="add-cat" data-id="${c.id}" data-then="${act}" style="--c:#fff">+ Catégorie</button>
+  </div>`;
+}
 
 /* ---------- calcul de facturation ---------- */
 function roundMin(m){
@@ -335,8 +372,9 @@ function monthData(y, m){
   for (const e of list){
     if (!byClient.has(e.clientId)) byClient.set(e.clientId, new Map());
     const tasks = byClient.get(e.clientId);
-    const key = e.task.trim() || 'Sans titre';
-    if (!tasks.has(key)) tasks.set(key, {name:key, real:0, billed:0, sessions:[]});
+    const name = e.task.trim() || 'Sans titre', cat = (e.cat || '').trim();
+    const key = cat + '\u241f' + name;
+    if (!tasks.has(key)) tasks.set(key, {name, cat, real:0, billed:0, sessions:[]});
     const t = tasks.get(key);
     const mins = dur(e)/MIN;
     t.real += mins; t.sessions.push(mins);
@@ -349,7 +387,10 @@ function monthData(y, m){
       t.billed = state.settings.scope === 'session' ? t.sessions.reduce((a,x) => a + roundMin(x), 0) : roundMin(t.real);
       real += t.real; billed += t.billed;
       return t;
-    }).sort((a,b) => b.real - a.real);
+    });
+    // regroupe par catégorie (les plus grosses d'abord), puis par tâche
+    const catTot = {}; rows.forEach(t => catTot[t.cat] = (catTot[t.cat]||0) + t.real);
+    rows.sort((a,b) => (a.cat === b.cat ? 0 : !a.cat ? 1 : !b.cat ? -1 : catTot[b.cat] - catTot[a.cat] || a.cat.localeCompare(b.cat)) || b.real - a.real);
     out.push({c, cid, rows, real, billed, amount: billed/60 * (c.rate||0)});
   }
   out.sort((a,b) => b.real - a.real);
@@ -363,6 +404,7 @@ function render(){
   if (ui.view === 'clients') v.innerHTML = viewClients();
   if (ui.view === 'recap') v.innerHTML = viewRecap();
   renderNav();
+  renderAccount();
   tick();
   const inp = $('#draft'); if (inp && document.activeElement !== inp) inp.value = ui.draft;
 }
@@ -398,7 +440,7 @@ function viewChrono(){
     <section class="card timer running pop" style="--c:${c.color};--c1:#fff;--c2:${c.color}">
       <div class="row"><span class="chip"><i class="pulse"></i> En cours · ${esc(c.emoji)} ${esc(c.name)}</span></div>
       <div class="time display" data-live="run">00:00:00</div>
-      <div class="task">${esc(r.task)}</div>
+      <div class="task">${r.cat ? `<span style="opacity:.6;font-weight:500">${esc(r.cat)} › </span>` : ''}${esc(r.task)}</div>
       <div class="spacer"></div>
       <div class="row">
         <button class="btn" data-act="stop">${I.stop} J'ai fini</button>
@@ -420,6 +462,7 @@ function viewChrono(){
         `<button style="--c:${c.color}" class="${c.id===ui.client?'on':''}" data-act="pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}
         <button data-act="new-client" style="--c:#fff"><span class="em" style="background:rgba(255,255,255,.15)">+</span>Client</button>
       </div>
+      ${catPick(state.clients.find(c => c.id === ui.client), ui.cat, 'pick-cat')}
       <div class="spacer"></div>
       <div class="row">
         <button class="btn go" data-act="start" ${state.clients.length?'':'disabled'}>${I.play} C'est parti</button>
@@ -472,7 +515,7 @@ function viewChrono(){
       ${list.length ? list.map((e,i) => { const c = client(e.clientId); return `
         <div class="entry pop" style="--c:${c.color};animation-delay:${.1+i*.04}s">
           <div class="em">${esc(c.emoji)}</div>
-          <div style="min-width:0"><div class="t">${esc(e.task)}</div><div class="s">${esc(c.name)} · ${hhmm(e.start)} → ${hhmm(e.end)}</div></div>
+          <div style="min-width:0"><div class="t">${esc(e.task)}</div><div class="s">${esc(c.name)}${esc(catLabel(e))} · ${hhmm(e.start)} → ${hhmm(e.end)}</div></div>
           <div class="dur">${fmtDur(dur(e))}</div>
           <div class="acts">
             <button class="ib" data-act="edit-entry" data-id="${e.id}" aria-label="Modifier">${I.edit}</button>
@@ -497,13 +540,15 @@ function viewClients(){
       <button class="ccard pop" style="--c:${c.color};animation-delay:${i*.05}s" data-act="edit-client" data-id="${c.id}">
         <div class="em">${esc(c.emoji)}</div>
         <div class="nm">${esc(c.name)}</div>
-        <div class="rt">${c.rate ? eur.format(c.rate)+' / h' : 'Pas de taux horaire'}</div>
+        <div class="rt">${c.rate ? money(c.rate,cur(c))+' / h' : 'Pas de taux horaire'}</div>
         <div class="hrs">${num.format(Math.round(real(c.id)/6)/10)}<small>h en ${MONTHS[now.getMonth()]}</small></div>
       </button>`).join('')}
     <button class="ccard add" data-act="new-client"><span class="plus">+</span>Nouveau client</button>
   </section>
-  <p class="foot noprint">Tes données restent dans ce navigateur, rien n'est envoyé en ligne.<br><br>
-    <button class="link" data-act="reset-demo">Recharger les données d'exemple</button>·<button class="link" data-act="wipe">Tout effacer</button></p>`;
+  <p class="foot noprint">${cloud.user ? `Tes données sont synchronisées dans ton compte (${esc(cloud.user.email)}).` : 'Tes données restent dans ce navigateur, rien n\'est envoyé en ligne.'}<br><br>
+    <button class="btn white sm" data-act="backup">${I.dl} Sauvegarder mes données</button>
+    <label class="btn white sm" style="cursor:pointer">${I.up} Restaurer une sauvegarde<input type="file" id="restore" accept=".json,application/json" hidden></label><br><br>
+    ${cloud.user ? '' : '<button class="link" data-act="reset-demo">Recharger les données d\'exemple</button>·'}<button class="link" data-act="wipe">Tout effacer</button></p>`;
 }
 
 function seg(key, opts){
@@ -527,7 +572,6 @@ function viewRecap(){
   const md = monthData(y,m);
   const real = md.reduce((a,x) => a + x.real, 0);
   const billed = md.reduce((a,x) => a + x.billed, 0);
-  const amount = md.reduce((a,x) => a + x.amount, 0);
   const totalB = billed || 1;
   return `
   <div class="row" style="margin:0 0 10px">
@@ -544,7 +588,7 @@ function viewRecap(){
   </div>
   <div style="margin:18px 0 22px">
     <p class="eyebrow">Récap de ${MONTHS[m]}</p>
-    <h1 class="hero display">${md.length ? `<b>${fmtH(billed)}</b> à facturer,<br>soit <b>${eur.format(amount)}</b> 🎉` : `Pas encore de temps<br><b>ce mois-ci.</b>`}</h1>
+    <h1 class="hero display">${md.length ? `<b>${fmtH(billed)}</b> à facturer,<br>soit <b>${moneyTotals(md)}</b> 🎉` : `Pas encore de temps<br><b>ce mois-ci.</b>`}</h1>
     ${md.length ? `<div class="chips"><span class="chip">⏱️ Temps réel : <b>${fmtDur(real*MIN)}</b></span><span class="chip">${billed>=real?'⬆️':'⬇️'} Écart d'arrondi : <b>${billed>=real?'+':'−'}${fmtDur(Math.abs(billed-real)*MIN)}</b></span></div>` : ''}
   </div>
   <section class="cols">
@@ -557,10 +601,10 @@ function viewRecap(){
       </section>` : ''}
       ${md.map((x,i) => `
         <section class="bill pop" style="--c:${x.c.color};animation-delay:${.05+i*.05}s">
-          <div class="head"><div class="em">${esc(x.c.emoji)}</div><div><div class="nm">${esc(x.c.name)}</div><div style="font-size:13px;opacity:.6">${x.c.rate ? eur.format(x.c.rate)+' / h' : 'Pas de taux'}</div></div><div class="amt">${eur.format(x.amount)}</div></div>
+          <div class="head"><div class="em">${esc(x.c.emoji)}</div><div><div class="nm">${esc(x.c.name)}</div><div style="font-size:13px;opacity:.6">${x.c.rate ? money(x.c.rate,cur(x.c))+' / h' : 'Pas de taux'}</div></div><div class="amt">${money(x.amount,cur(x.c))}</div></div>
           <table>
             <thead><tr><th>Tâche</th><th class="n">Réel</th><th class="n">Facturé</th></tr></thead>
-            <tbody>${x.rows.map(t => `<tr><td>${esc(t.name)}</td><td class="n">${fmtDur(t.real*MIN)}</td><td class="n ${t.billed===0?'strike':''}">${t.billed===0?'non compté':fmtH(t.billed)}</td></tr>`).join('')}</tbody>
+            <tbody>${x.rows.map((t,i) => `${x.rows.some(r => r.cat) && (i === 0 || x.rows[i-1].cat !== t.cat) ? `<tr class="cat"><td colspan="3">${esc(t.cat || 'Sans catégorie')}<span>${fmtH(x.rows.filter(r => r.cat === t.cat).reduce((a,r) => a + r.billed, 0))}</span></td></tr>` : ''}<tr><td>${esc(t.name)}</td><td class="n">${fmtDur(t.real*MIN)}</td><td class="n ${t.billed===0?'strike':''}">${t.billed===0?'non compté':fmtH(t.billed)}</td></tr>`).join('')}</tbody>
             <tfoot><tr><td>Total</td><td class="n">${fmtDur(x.real*MIN)}</td><td class="n">${fmtH(x.billed)}</td></tr></tfoot>
           </table>
         </section>`).join('')}
@@ -625,44 +669,66 @@ function ask(msg, yes, fn){
 }
 
 function entryModal(e){
-  const isNew = !e;
   const base = e || (() => {
     const end = new Date(); end.setSeconds(0,0);
     const d = fromKey(ui.day);
     if (dayKey(d) !== dayKey(end)) { end.setTime(d.getTime()); end.setHours(12,0,0,0); }
-    return {clientId:ui.client || state.clients[0]?.id, task:'', start:end.getTime()-60*MIN, end:end.getTime()};
+    return {clientId:ui.client || state.clients[0]?.id, cat:ui.cat, task:'', start:end.getTime()-60*MIN, end:end.getTime()};
   })();
-  window._em = {clientId:base.clientId};
+  window._em = {id:e ? e.id : '', clientId:base.clientId, cat:base.cat||'', task:base.task, date:dayKey(base.start), s:hhmm(base.start), e:hhmm(base.end)};
+  reopenEntry();
+}
+function snapEntry(){ // garde ce qui a été tapé avant d'ouvrir une autre fenêtre
+  const m = window._em; if (!m || !$('#m-task')) return;
+  m.task = $('#m-task').value; m.date = $('#m-date').value; m.s = $('#m-start').value; m.e = $('#m-end').value;
+}
+function reopenEntry(){
+  const m = window._em, isNew = !m.id;
   openModal(`
     <h2 class="display">${isNew ? 'Ajouter du temps' : 'Modifier'}</h2>
     <span class="lbl">Tâche</span>
-    <input class="field light" id="m-task" value="${esc(base.task)}" placeholder="Ex. Retouches logo">
+    <input class="field light" id="m-task" value="${esc(m.task)}" placeholder="Ex. Retouches logo">
     <span class="lbl">Client</span>
-    <div class="pick light" id="m-clients">${state.clients.map(c => `<button style="--c:${c.color}" class="${c.id===base.clientId?'on':''}" data-act="m-pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}</div>
+    <div class="pick light" id="m-clients">${state.clients.map(c => `<button style="--c:${c.color}" class="${c.id===m.clientId?'on':''}" data-act="m-pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}</div>
+    <span class="lbl">Catégorie</span>
+    <div id="m-cats">${catPick(state.clients.find(c => c.id === m.clientId), m.cat, 'm-cat', true)}</div>
     <span class="lbl">Jour, début et fin</span>
     <div class="g3">
-      <input class="field light" type="date" id="m-date" value="${dayKey(base.start)}">
-      <input class="field light" type="time" id="m-start" value="${hhmm(base.start)}">
-      <input class="field light" type="time" id="m-end" value="${hhmm(base.end)}">
+      <input class="field light" type="date" id="m-date" value="${esc(m.date)}">
+      <input class="field light" type="time" id="m-start" value="${esc(m.s)}">
+      <input class="field light" type="time" id="m-end" value="${esc(m.e)}">
     </div>
     <div class="row" style="margin-top:24px">
-      ${isNew ? '' : `<button class="ib" style="background:var(--bg)" data-act="del-entry" data-id="${e.id}" aria-label="Supprimer">${I.trash}</button>`}
+      ${isNew ? '' : `<button class="ib" style="background:var(--bg)" data-act="del-entry" data-id="${m.id}" aria-label="Supprimer">${I.trash}</button>`}
       <span class="spacer"></span>
       <button class="btn ghost sm" data-act="close">Annuler</button>
-      <button class="btn" data-act="save-entry" data-id="${e ? e.id : ''}">Enregistrer</button>
+      <button class="btn" data-act="save-entry" data-id="${m.id}">Enregistrer</button>
     </div>`);
+}
+function catChips(){
+  const cs = window._cm.cats;
+  return cs.length ? cs.map((k,i) => `<button data-act="c-delcat" data-i="${i}" title="Retirer">${esc(k)} <span style="opacity:.5">✕</span></button>`).join('') : '<span style="font-size:14px;color:var(--muted)">Aucune pour l\'instant</span>';
 }
 function clientModal(c){
   const isNew = !c;
   const used = new Set(state.clients.map(x => x.color));
   const base = c || {name:'', rate:50, color:COLORS.find(x => !used.has(x)) || COLORS[0], emoji:EMOJIS[state.clients.length % EMOJIS.length]};
-  window._cm = {color:base.color, emoji:base.emoji};
+  window._cm = {color:base.color, emoji:base.emoji, cats:[...(base.cats||[])]};
   openModal(`
     <h2 class="display">${isNew ? 'Nouveau client' : esc(c.name)}</h2>
     <span class="lbl">Nom</span>
     <input class="field light" id="c-name" value="${esc(base.name)}" placeholder="Ex. Maison Lumen">
-    <span class="lbl">Taux horaire (€)</span>
-    <input class="field light" id="c-rate" type="number" min="0" step="1" value="${base.rate ?? ''}">
+    <span class="lbl">Taux horaire et devise</span>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px">
+      <input class="field light" id="c-rate" type="number" min="0" step="1" value="${base.rate ?? ''}">
+      <select class="field light" id="c-cur">${CURRENCIES.map(([k,l]) => `<option value="${k}" ${k===(base.currency||'EUR')?'selected':''}>${l}</option>`).join('')}</select>
+    </div>
+    <span class="lbl">Catégories (ex. Packaging, Marketing/Ads, Decks)</span>
+    <div class="pick light cats" id="c-cats">${catChips()}</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input class="field light" id="c-newcat" placeholder="Nouvelle catégorie" style="padding:13px 16px;font-size:16px">
+      <button class="btn sm" data-act="c-addcat">Ajouter</button>
+    </div>
     <span class="lbl">Couleur</span>
     <div class="swatches" id="c-colors">${COLORS.map(x => `<button style="--c:${x}" class="${x===base.color?'on':''}" data-act="c-color" data-v="${x}" aria-label="Couleur ${x}"></button>`).join('')}</div>
     <span class="lbl">Petit emoji</span>
@@ -676,16 +742,16 @@ function clientModal(c){
 }
 
 /* ---------- actions ---------- */
-function startTimer(clientId, task){
+function startTimer(clientId, task, cat){
   if (state.running) stopTimer(true);
-  state.running = {clientId, task: task.trim() || 'Sans titre', start: Date.now()};
-  ui.client = clientId; ui.draft = ''; ui.day = dayKey(Date.now());
+  state.running = {clientId, cat: cat || '', task: task.trim() || 'Sans titre', start: Date.now()};
+  ui.client = clientId; ui.cat = cat || ''; ui.draft = ''; ui.day = dayKey(Date.now());
   save(); render();
 }
 function stopTimer(silent){
   const r = state.running; if (!r) return;
   const end = Date.now();
-  if (end - r.start >= 1000) state.entries.push({id:uid(), clientId:r.clientId, task:r.task, start:r.start, end});
+  if (end - r.start >= 1000) state.entries.push({id:uid(), clientId:r.clientId, cat:r.cat||'', task:r.task, start:r.start, end});
   state.running = null; save();
   if (!silent){
     const c = client(r.clientId);
@@ -694,19 +760,38 @@ function stopTimer(silent){
     render();
   }
 }
-function download(name, text){
+function download(name, text, type){
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff'+text], {type:'text/csv;charset=utf-8'}));
+  a.href = URL.createObjectURL(new Blob(type ? [text] : ['\ufeff'+text], {type:(type||'text/csv')+';charset=utf-8'}));
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
 const A = {
   nav: d => { ui.view = d.v; window.scrollTo({top:0, behavior:'smooth'}); render(); },
-  pick: d => { ui.client = d.id; render(); },
-  start: () => startTimer(ui.client, $('#draft')?.value || ui.draft),
+  pick: d => { if (ui.client !== d.id) ui.cat = ''; ui.client = d.id; render(); },
+  'pick-cat': d => { ui.cat = d.v; render(); },
+  'add-cat': d => {
+    const then = d.then, cid = d.id;
+    if (then === 'm-cat') snapEntry();
+    openModal(`<h2 class="display" style="font-size:26px">Nouvelle catégorie</h2>
+      <input class="field light" id="cat-name" placeholder="Ex. Packaging, Marketing/Ads, Decks">
+      <div class="row" style="margin-top:18px"><span class="spacer"></span>
+        <button class="btn ghost sm" data-act="${then === 'm-cat' ? 'back-entry' : 'close'}">Annuler</button>
+        <button class="btn" data-act="save-cat" data-id="${cid}" data-then="${then}">Ajouter</button></div>`);
+  },
+  'save-cat': d => {
+    const name = $('#cat-name').value.trim(); if (!name) return toast('Donne-lui un nom 🙂');
+    const c = state.clients.find(x => x.id === d.id); if (!c) return;
+    if (!c.cats.includes(name)) c.cats.push(name);
+    save();
+    if (d.then === 'm-cat') { window._em.cat = name; window._em.clientId = c.id; reopenEntry(); }
+    else { ui.cat = name; ui.client = c.id; closeModal(); render(); }
+  },
+  'back-entry': () => reopenEntry(),
+  start: () => startTimer(ui.client, $('#draft')?.value || ui.draft, ui.cat),
   stop: () => stopTimer(false),
   discard: () => ask('Annuler ce chrono sans l\'enregistrer ?', 'Oui, annuler', () => { state.running = null; save(); render(); }),
-  restart: d => { const e = state.entries.find(x => x.id === d.id); if (e) startTimer(e.clientId, e.task); },
+  restart: d => { const e = state.entries.find(x => x.id === d.id); if (e) startTimer(e.clientId, e.task, e.cat); },
   day: d => { ui.day = d.k; render(); },
   week: d => { const x = fromKey(ui.day); x.setDate(x.getDate() + Number(d.d)); ui.day = dayKey(x); render(); },
   month: d => { const x = new Date(ui.month.y, ui.month.m + Number(d.d), 1); ui.month = {y:x.getFullYear(), m:x.getMonth()}; render(); },
@@ -714,15 +799,24 @@ const A = {
   csv: () => {
     const {y,m} = ui.month; const md = monthData(y,m);
     const h = n => num.format(Math.round(n/60*100)/100);
-    const lines = [['Client','Tâche','Temps réel (h)','Temps facturé (h)','Taux (€/h)','Montant (€)'].join(';')];
-    md.forEach(x => x.rows.forEach(t => lines.push([x.c.name, t.name, h(t.real), h(t.billed), x.c.rate||0, num.format(Math.round(t.billed/60*(x.c.rate||0)*100)/100)].map(v => `"${String(v).replace(/"/g,'""')}"`).join(';'))));
+    const lines = [['Client','Catégorie','Tâche','Temps réel (h)','Temps facturé (h)','Taux horaire','Montant','Devise'].join(';')];
+    md.forEach(x => x.rows.forEach(t => lines.push([x.c.name, t.cat, t.name, h(t.real), h(t.billed), x.c.rate||0, num.format(Math.round(t.billed/60*(x.c.rate||0)*100)/100), cur(x.c)].map(v => `"${String(v).replace(/"/g,'""')}"`).join(';'))));
     download(`tempo-${y}-${pad(m+1)}.csv`, lines.join('\n'));
     toast('Récap téléchargé 📄');
   },
   print: () => window.print(),
+  backup: () => {
+    download(`tempo-sauvegarde-${dayKey(Date.now())}.json`, JSON.stringify({app:'tempo', version:1, savedAt:new Date().toISOString(), data:state}, null, 2), 'application/json');
+    toast('Sauvegarde téléchargée 💾');
+  },
   'add-entry': () => { if (!state.clients.length) return clientModal(); entryModal(); },
   'edit-entry': d => entryModal(state.entries.find(x => x.id === d.id)),
-  'm-pick': (d, el) => { window._em.clientId = d.id; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
+  'm-pick': (d, el) => {
+    if (window._em.clientId !== d.id) window._em.cat = '';
+    window._em.clientId = d.id; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
+    $('#m-cats').innerHTML = catPick(state.clients.find(c => c.id === d.id), window._em.cat, 'm-cat', true);
+  },
+  'm-cat': (d, el) => { window._em.cat = d.v; el.parentElement.querySelectorAll('button[data-act=m-cat]').forEach(b => b.classList.toggle('on', b === el)); },
   'save-entry': d => {
     const task = $('#m-task').value.trim() || 'Sans titre';
     const date = $('#m-date').value, s = $('#m-start').value, e = $('#m-end').value;
@@ -730,8 +824,9 @@ const A = {
     const start = new Date(`${date}T${s}`).getTime();
     let end = new Date(`${date}T${e}`).getTime();
     if (end <= start) end += 864e5; // passe minuit
-    if (d.id){ Object.assign(state.entries.find(x => x.id === d.id), {task, clientId:window._em.clientId, start, end}); }
-    else state.entries.push({id:uid(), clientId:window._em.clientId, task, start, end});
+    const cat = window._em.cat || '';
+    if (d.id){ Object.assign(state.entries.find(x => x.id === d.id), {task, cat, clientId:window._em.clientId, start, end}); }
+    else state.entries.push({id:uid(), clientId:window._em.clientId, cat, task, start, end});
     ui.day = date; save(); closeModal(); render(); toast(`Enregistré : ${fmtDur(end-start)} ✨`);
   },
   'del-entry': d => { state.entries = state.entries.filter(x => x.id !== d.id); save(); closeModal(); render(); toast('Supprimé'); },
@@ -739,11 +834,17 @@ const A = {
   'edit-client': d => clientModal(state.clients.find(x => x.id === d.id)),
   'c-color': (d, el) => { window._cm.color = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
   'c-emoji': (d, el) => { window._cm.emoji = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
+  'c-addcat': () => {
+    const v = $('#c-newcat').value.trim(); if (!v) return;
+    if (!window._cm.cats.includes(v)) window._cm.cats.push(v);
+    $('#c-newcat').value = ''; $('#c-cats').innerHTML = catChips(); $('#c-newcat').focus();
+  },
+  'c-delcat': d => { window._cm.cats.splice(Number(d.i), 1); $('#c-cats').innerHTML = catChips(); },
   'save-client': d => {
     const name = $('#c-name').value.trim(); if (!name) return toast('Donne-lui un petit nom 🙂');
-    const rate = Number($('#c-rate').value) || 0;
-    if (d.id) Object.assign(state.clients.find(x => x.id === d.id), {name, rate, color:window._cm.color, emoji:window._cm.emoji});
-    else { const c = {id:uid(), name, rate, color:window._cm.color, emoji:window._cm.emoji}; state.clients.push(c); ui.client = c.id; }
+    const rate = Number($('#c-rate').value) || 0, currency = $('#c-cur').value;
+    if (d.id) Object.assign(state.clients.find(x => x.id === d.id), {name, rate, currency, cats:window._cm.cats, color:window._cm.color, emoji:window._cm.emoji});
+    else { const c = {id:uid(), name, rate, currency, cats:window._cm.cats, color:window._cm.color, emoji:window._cm.emoji}; state.clients.push(c); ui.client = c.id; }
     save(); closeModal(); render();
   },
   'del-client': d => {
@@ -767,11 +868,150 @@ document.addEventListener('click', ev => {
   const fn = A[el.dataset.act]; if (fn) fn(el.dataset, el, ev);
 });
 document.addEventListener('input', ev => { if (ev.target.id === 'draft') ui.draft = ev.target.value; });
+document.addEventListener('change', async ev => {
+  if (ev.target.id !== 'restore' || !ev.target.files[0]) return;
+  try {
+    const f = JSON.parse(await ev.target.files[0].text());
+    const d = f && f.app === 'tempo' ? f.data : f;
+    if (!d || !Array.isArray(d.clients) || !Array.isArray(d.entries)) throw 0;
+    const n = d.entries.length, c = d.clients.length;
+    ask(`Remplacer tes données actuelles par cette sauvegarde (${c} client${c>1?'s':''}, ${n} session${n>1?'s':''}) ?`, 'Restaurer', () => {
+      state = {clients:d.clients, entries:d.entries, running:d.running||null, settings:{...state.settings, ...(d.settings||{})}};
+      const normalize = () => state.clients.forEach(c => c.cats ||= []);
+normalize();
+      ui.client = state.clients[0]?.id; save(); render(); toast('Sauvegarde restaurée ✨');
+    });
+  } catch(e){ toast('Ce fichier n\'est pas une sauvegarde Tempo 🙈'); }
+  ev.target.value = '';
+});
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') closeModal();
   if (ev.key === 'Enter' && ev.target.id === 'draft') A.start();
+  if (ev.key === 'Enter' && ev.target.id === 'c-newcat') A['c-addcat']();
+  if (ev.key === 'Enter' && ev.target.id === 'cat-name') document.querySelector('[data-act=save-cat]')?.click();
 });
+
+/* ---------- compte et synchronisation (facultatif, via Supabase) ---------- */
+function loadScript(src){
+  return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+}
+function renderAccount(){
+  const el = $('#account'); if (!el) return;
+  if (!cloud.on || !cloud.sb){ el.innerHTML = ''; return; }
+  el.innerHTML = cloud.user
+    ? `<button class="round acct" data-act="account" aria-label="Mon compte" title="Mon compte">${esc((cloud.user.email||'?')[0].toUpperCase())}<i class="${cloud.status}"></i></button>`
+    : `<button class="btn white sm" data-act="login">Se connecter</button>`;
+}
+function setStatus(st){ cloud.status = st; renderAccount(); }
+function queuePush(){
+  if (!cloud.user) return;
+  cloud.dirty = true; setStatus('saving');
+  clearTimeout(cloud.timer); cloud.timer = setTimeout(push, 1200);
+}
+async function push(){
+  if (!cloud.user) return;
+  const now = new Date().toISOString();
+  const {error} = await cloud.sb.from('tempo_state').upsert({user_id:cloud.user.id, data:state, updated_at:now});
+  if (error){ setStatus('error'); console.warn(error); return; }
+  cloud.dirty = false; cloud.syncedAt = now; setStatus('ok');
+}
+async function pull(){
+  if (!cloud.user || cloud.dirty) return null;
+  const {data, error} = await cloud.sb.from('tempo_state').select('data, updated_at').eq('user_id', cloud.user.id).maybeSingle();
+  if (error){ setStatus('error'); console.warn(error); return null; }
+  if (data && (!cloud.syncedAt || new Date(data.updated_at) > new Date(cloud.syncedAt)) && !cloud.dirty){
+    state = data.data; normalize(); cloud.syncedAt = data.updated_at;
+    localStorage.setItem(KEY, JSON.stringify(state));
+    if (!state.clients.some(c => c.id === ui.client)) ui.client = state.clients[0]?.id;
+    if (!$('#modal-root').innerHTML) render();
+  }
+  setStatus('ok');
+  return data;
+}
+async function onLogin(user){
+  cloud.user = user; KEY = 'tempo-user-' + user.id; cloud.syncedAt = null;
+  let cached = null; try { cached = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  state = cached && Array.isArray(cached.clients) ? cached : {clients:[], entries:[], running:null, settings:{...state.settings}};
+  normalize(); ui.client = state.clients[0]?.id; ui.cat = ''; render(); renderAccount();
+  const remote = await pull();
+  if (!remote && cloud.user){
+    // premier passage : rien encore dans le compte
+    let local = null; try { local = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch(e){}
+    const n = local?.entries?.length || 0;
+    if (!cached && n && !local.demo) ask(`Bienvenue ! Importer dans ton compte les ${n} sessions déjà présentes sur cet appareil ?`, 'Importer', () => { state = local; normalize(); ui.client = state.clients[0]?.id; save(); render(); toast('Données importées ✨'); });
+    push();
+  }
+}
+async function cloudInit(){
+  if (!cloud.on) return;
+  try { await loadScript('supabase.js'); } catch(e){ cloud.on = false; return; }
+  cloud.sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
+  const {data:{session}} = await cloud.sb.auth.getSession();
+  renderAccount();
+  if (session) await onLogin(session.user);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+  setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
+}
+const AUTH_ERR = {
+  'Invalid login credentials':'Email ou mot de passe incorrect.',
+  'Email not confirmed':'Confirme d\'abord ton email (regarde ta boîte mail).',
+  'User already registered':'Ce compte existe déjà : connecte-toi plutôt.',
+  'Signups not allowed for this instance':'Les inscriptions sont fermées.',
+};
+const authMsg = e => AUTH_ERR[e.message] || (/at least 6/.test(e.message) ? 'Le mot de passe doit faire au moins 6 caractères.' : e.message);
+function loginModal(){
+  openModal(`<h2 class="display">Mon compte Tempo</h2>
+    <p style="margin:-8px 0 6px;color:var(--muted);font-size:14px">Pour retrouver tes données sur tous tes appareils.</p>
+    <span class="lbl">Email</span><input class="field light" id="a-email" type="email" autocomplete="email">
+    <span class="lbl">Mot de passe</span><input class="field light" id="a-pass" type="password" autocomplete="current-password">
+    <p class="msg" id="a-msg"></p>
+    <div class="row" style="margin-top:20px">
+      <button class="link" data-act="signup">Créer mon compte</button><span class="spacer"></span>
+      <button class="btn ghost sm" data-act="close">Annuler</button>
+      <button class="btn" data-act="signin">Se connecter</button>
+    </div>`);
+}
+function authFields(){
+  const email = $('#a-email').value.trim(), password = $('#a-pass').value;
+  const m = $('#a-msg'); m.className = 'msg';
+  if (!email || !password){ m.textContent = 'Il manque l\'email ou le mot de passe.'; m.className = 'msg err'; return null; }
+  m.textContent = 'Un instant…';
+  return {email, password};
+}
+Object.assign(A, {
+  login: () => loginModal(),
+  signin: async () => {
+    const f = authFields(); if (!f) return;
+    const {data, error} = await cloud.sb.auth.signInWithPassword(f);
+    if (error){ $('#a-msg').textContent = authMsg(error); $('#a-msg').className = 'msg err'; return; }
+    closeModal(); await onLogin(data.user); toast('Connectée ✨');
+  },
+  signup: async () => {
+    const f = authFields(); if (!f) return;
+    const {data, error} = await cloud.sb.auth.signUp({...f, options:{emailRedirectTo: location.origin + location.pathname}});
+    if (error){ $('#a-msg').textContent = authMsg(error); $('#a-msg').className = 'msg err'; return; }
+    if (data.session){ closeModal(); await onLogin(data.user); toast('Compte créé 🎉'); }
+    else $('#a-msg').textContent = 'Compte créé ! Clique sur le lien reçu par email, puis reviens te connecter ici.';
+  },
+  account: () => openModal(`<h2 class="display">Mon compte</h2>
+    <p style="margin:0">${esc(cloud.user.email)}</p>
+    <p class="msg">${cloud.status === 'error' ? 'La synchronisation a échoué, je réessaie à la prochaine modification.' : cloud.syncedAt ? `Synchronisé à ${hhmm(cloud.syncedAt)}.` : 'Synchronisation en cours…'}</p>
+    <div class="row" style="margin-top:22px">
+      <button class="btn ghost sm" data-act="logout">Se déconnecter</button><span class="spacer"></span>
+      <button class="btn" data-act="close">Fermer</button>
+    </div>`),
+  logout: async () => {
+    if (cloud.dirty) await push();
+    await cloud.sb.auth.signOut();
+    localStorage.removeItem(KEY); // on ne laisse pas de copie sur l'appareil
+    cloud.user = null; KEY = DEMO_KEY; state = load(); normalize(); ui.client = state.clients[0]?.id; ui.cat = '';
+    closeModal(); render(); renderAccount(); toast('À bientôt 👋');
+  },
+});
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'a-pass') A.signin(); });
+
 render();
+cloudInit();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

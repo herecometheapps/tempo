@@ -2,7 +2,7 @@
 
 **Le suivi du temps qui donne envie.** Un petit outil pour designers freelances : un chrono par tâche, une couleur par client, et un récap mensuel qui calcule ce qu'il y a à facturer selon mes propres règles d'arrondi.
 
-👉 **[Essayer la démo](https://herecometheapps.github.io/tempo/)** — rien à installer, pas de compte. L'appli est préremplie avec des clients fictifs.
+👉 **[Essayer la démo](https://VOTRE-PSEUDO.github.io/tempo/)** — rien à installer, pas de compte. L'appli est préremplie avec des clients fictifs.
 
 ![Écran Chrono](captures/chrono.png)
 
@@ -13,13 +13,15 @@ Suivre mon temps, c'est la tâche que je repousse toujours, et mon tableau Excel
 ## Ce qu'elle fait
 
 - **Chrono** : je tape la tâche, je choisis le client, « C'est parti ». À l'arrêt, une pluie de confettis.
+- **Catégories par client** : suivi sur trois niveaux, Client › Catégorie › Tâche (ex. Atelier Brume › Marketing/Ads › Black Friday), avec sous-totaux par catégorie dans le récap.
 - **Ajout manuel** et **relance d'une tâche** en un clic, navigation jour par jour.
-- **Clients** : chacun a sa couleur, son emoji et son taux horaire.
+- **Clients** : chacun a sa couleur, son emoji, son taux horaire et sa devise (€, $, £, CHF…), pour les clients à l'étranger.
 - **Récap mensuel** : heures à facturer, montant, répartition par client et détail par tâche.
 - **Règles de calcul réglables** : arrondi au ¼ h, ½ h ou à l'heure ; au-dessus ou au plus proche ; par session ou par tâche ; sessions trop courtes ignorées ; durée minimum facturée.
 - **Export** CSV (compatible Excel) et PDF.
 - **Installable sur téléphone** (Safari › Partager › « Sur l'écran d'accueil ») et utilisable hors connexion.
-- **Données privées** : tout reste dans le navigateur, rien n'est envoyé en ligne.
+- **Deux modes** : une démo sans compte (les données restent dans le navigateur) et un compte personnel optionnel, synchronisé entre appareils via Supabase, protégé par des règles d'accès ligne par ligne.
+- **Sauvegarde et restauration** : toutes les données dans un fichier, pour les mettre à l'abri ou passer d'un appareil à l'autre.
 
 | Récap | Clients | Mobile |
 |---|---|---|
@@ -31,4 +33,4 @@ J'ai conçu cette appli en binôme avec [Claude Code](https://claude.ai/code) : 
 
 ## Technique
 
-Un seul fichier HTML, du CSS et du JavaScript sans framework ni étape de build. Hébergé sur GitHub Pages.
+HTML, CSS et JavaScript sans framework ni étape de build, hébergé sur GitHub Pages. Compte et synchronisation optionnels avec [Supabase](https://supabase.com) (authentification par email, base Postgres avec Row Level Security) : voir `config.js`, `supabase-setup.sql` et `GUIDE-COMPTE.md`.
