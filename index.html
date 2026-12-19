@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tempo · le suivi du temps qui donne envie</title>
+<meta name="claude:search" content="Tempo est un outil de suivi du temps pour freelances. On lance un chrono par tâche, chaque client a sa couleur et son emoji, et un récap mensuel calcule les heures à facturer avec des règles d'arrondi. Style coloré et ludique avec de grandes cartes arrondies, proche d'une appli mobile de type time tracker.">
+<meta name="description" content="Un petit outil de suivi du temps pour designers freelances : chrono par tâche, une couleur par client, récap mensuel avec règles d'arrondi.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tempo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F1EA; --ink:#17161A; --muted:#8C877E; --line:#E3DDD1; --white:#FFFDF9;
+  --r:30px; --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:hidden}
+body{font-family:'Inter Tight',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.display{font-family:'Bricolage Grotesque','Inter Tight',sans-serif;letter-spacing:-.035em}
+.app{max-width:1140px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(130px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:-.04em}
+.logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(#C8C9F6 0 25%,#F6DE84 0 50%,#F3B4E4 0 75%,#B9DDE8 0);display:grid;place-items:center;animation:spin 14s linear infinite}
+.logo::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.round{width:46px;height:46px;border-radius:50%;border:none;background:var(--white);display:grid;place-items:center;transition:transform .25s var(--spring)}
+.round:hover{transform:scale(1.08) rotate(-6deg)}
+.round.dark{background:var(--ink);color:#fff}
+.round.sm{width:38px;height:38px}
+.round svg{width:18px;height:18px}
+
+.eyebrow{font-size:13px;color:var(--muted);margin:0 0 6px}
+.hero{font-size:clamp(36px,5.6vw,62px);line-height:1;font-weight:400;margin:0}
+.hero b{font-weight:800}
+.hero .face{display:inline-grid;place-items:center;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;font-size:.8em;background:var(--white)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:9px 15px;background:var(--white);font-size:14px;border:none}
+.chip .sw{width:11px;height:11px;border-radius:50%;background:var(--c)}
+
+/* cards */
+.card{border-radius:var(--r);padding:24px;background:var(--white);position:relative;overflow:hidden}
+.card.dark{background:var(--ink);color:#fff}
+.card h3{margin:0;font-size:15px;font-weight:500;opacity:.6}
+.stack{display:grid;gap:12px}
+.cols{display:grid;gap:12px}
+@media(min-width:900px){.cols{grid-template-columns:1.05fr 1fr;align-items:start}}
+.pop{animation:pop .5s var(--spring) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+/* blobs : petites formes 3D décoratives */
+.blob{position:absolute;border-radius:50%;pointer-events:none}
+.b1{width:120px;height:120px;right:-28px;top:-30px;background:radial-gradient(circle at 32% 30%,#fff8 0 12%,transparent 40%),radial-gradient(circle at 50% 50%,var(--c1,#F6DE84),color-mix(in srgb,var(--c1,#F6DE84) 70%,#000));animation:float 6s ease-in-out infinite}
+.b2{width:58px;height:58px;right:70px;top:46px;border-radius:18px;transform:rotate(18deg);background:radial-gradient(circle at 30% 25%,#fff9 0 10%,transparent 45%),linear-gradient(160deg,var(--c2,#F3B4E4),color-mix(in srgb,var(--c2,#F3B4E4) 65%,#000));animation:float 7s ease-in-out -2s infinite}
+.b3{width:34px;height:34px;right:30px;top:118px;background:transparent;border:9px solid var(--c3,#C8C9F6);animation:float 5s ease-in-out -1s infinite}
+@keyframes float{50%{translate:0 -10px;rotate:8deg}}
+
+/* timer */
+.timer{min-height:330px;display:flex;flex-direction:column;gap:16px}
+.timer .time{font-family:'Bricolage Grotesque';font-weight:400;font-size:clamp(64px,10vw,104px);line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.timer .task{font-size:22px;font-weight:600}
+.timer.running{background:var(--c);color:var(--ink)}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--ink);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.35}}
+.field{width:100%;border:none;outline:none;background:rgba(255,255,255,.09);border-radius:20px;padding:17px 20px;font-size:18px}
+.field::placeholder{color:rgba(255,255,255,.4)}
+.field.light{background:var(--bg);color:var(--ink)}
+.field.light::placeholder{color:var(--muted)}
+.field:focus{box-shadow:0 0 0 2px var(--c,#C8C9F6)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{border:none;border-radius:999px;padding:10px 15px 10px 11px;font-size:14px;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.09);transition:transform .25s var(--spring),background .2s}
+.pick.light button{background:var(--bg)}
+.pick button .em{width:24px;height:24px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:13px}
+.pick button.on{background:var(--c);color:var(--ink);transform:scale(1.04)}
+.pick button:hover{transform:scale(1.06)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spacer{flex:1}
+.btn{border:none;border-radius:999px;padding:16px 24px;font-weight:600;font-size:16px;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;transition:transform .25s var(--spring)}
+.btn:hover{transform:scale(1.04)}
+.btn:active{transform:scale(.96)}
+.btn.go{background:var(--c,#C8C9F6);color:var(--ink);font-size:18px;padding:18px 30px}
+.btn.white{background:var(--white);color:var(--ink)}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor;padding:14px 20px;font-weight:500}
+.btn.sm{padding:11px 16px;font-size:14px}
+.btn svg{width:18px;height:18px}
+.link{background:none;border:none;padding:0;text-decoration:underline;text-underline-offset:4px;font-size:14px;opacity:.7}
+
+/* semaine */
+.week{display:flex;gap:6px}
+.day{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding:9px 0 11px;text-align:center;background:transparent;transition:all .25s var(--spring)}
+.day small{display:block;font-size:12px;color:var(--muted)}
+.day .n{font-size:17px;font-weight:600}
+.day i{display:block;width:5px;height:5px;border-radius:50%;margin:4px auto 0;background:transparent}
+.day i.has{background:var(--ink)}
+.day.on{background:var(--ink);color:#fff;border-color:var(--ink);transform:translateY(-3px)}
+.day.on small{color:#bbb}.day.on i.has{background:#fff}
+.day.today:not(.on){border-color:var(--ink)}
+
+/* entrées */
+.entry{display:flex;align-items:center;gap:14px;border-radius:26px;padding:14px 14px 14px 14px;background:var(--c)}
+.entry .em{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:22px;flex:none}
+.entry .t{font-weight:600;font-size:17px;line-height:1.2}
+.entry .s{font-size:13px;opacity:.65;margin-top:2px}
+.entry .dur{margin-left:auto;font-family:'Bricolage Grotesque';font-size:24px;letter-spacing:-.03em;white-space:nowrap}
+.entry .acts{display:flex;gap:6px}
+.ib{width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.6);display:grid;place-items:center;flex:none;transition:transform .25s var(--spring)}
+.ib:hover{transform:scale(1.1)}
+.ib.dark{background:var(--ink);color:#fff}
+.ib svg{width:16px;height:16px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .big{font-size:44px;display:block;margin-bottom:8px;animation:float 4s ease-in-out infinite}
+
+/* clients */
+.cgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.ccard{background:var(--c);border-radius:var(--r);padding:22px;min-height:220px;display:flex;flex-direction:column;position:relative;overflow:hidden;border:none;text-align:left;transition:transform .3s var(--spring)}
+.ccard:hover{transform:translateY(-4px) rotate(-.6deg)}
+.ccard .em{font-size:34px;width:62px;height:62px;border-radius:20px;background:rgba(255,255,255,.55);display:grid;place-items:center}
+.ccard .nm{font-family:'Bricolage Grotesque';font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:14px;line-height:1}
+.ccard .rt{font-size:14px;opacity:.65;margin-top:4px}
+.ccard .hrs{margin-top:auto;font-family:'Bricolage Grotesque';font-size:46px;letter-spacing:-.04em;line-height:1;padding-top:18px}
+.ccard .hrs small{font-family:'Inter Tight';font-size:14px;letter-spacing:0;opacity:.65;margin-left:4px}
+.ccard.add{background:transparent;border:2px dashed #CFC8BA;align-items:center;justify-content:center;color:var(--muted);font-size:16px;gap:10px}
+.ccard.add .plus{width:62px;height:62px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:30px}
+
+/* récap */
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:none;background:none;border-radius:999px;padding:8px 13px;font-size:14px;transition:background .2s}
+.seg button.on{background:var(--ink);color:#fff}
+.setting{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--line)}
+.setting:first-of-type{border-top:none}
+.setting label{font-size:14px;font-weight:500}
+.ring-card{background:var(--white)}
+@media(max-width:600px){.week{gap:3px}.day small{font-size:11px}#draft{max-width:100%!important}.b1{width:84px;height:84px;right:-24px;top:-24px}.b2{width:40px;height:40px;right:50px;top:30px}.b3{display:none}}
+.ring-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ring{position:relative;width:220px;height:220px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring svg circle{transition:stroke-dasharray .8s var(--spring),stroke-dashoffset .8s var(--spring)}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .mid b{font-family:'Bricolage Grotesque';font-size:50px;font-weight:600;letter-spacing:-.05em;display:block;line-height:1}
+.ring .mid span{font-size:13px;opacity:.6}
+.legend{display:grid;gap:8px;flex:1;min-width:170px}
+.legend div{display:flex;align-items:center;gap:8px;font-size:14px}
+.legend .sw{width:26px;height:26px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-size:13px}
+.legend .pc{margin-left:auto;font-weight:600}
+.bill{background:var(--c);border-radius:var(--r);padding:22px}
+.bill .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bill .head .em{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:22px}
+.bill .head .nm{font-family:'Bricolage Grotesque';font-weight:600;font-size:24px;letter-spacing:-.03em}
+.bill .head .amt{margin-left:auto;font-family:'Bricolage Grotesque';font-size:34px;letter-spacing:-.04em}
+.bill table{width:100%;border-collapse:collapse;font-size:14px}
+.bill th{text-align:left;font-weight:500;opacity:.55;padding:6px 0;font-size:12px}
+.bill td{padding:9px 0;border-top:1px solid rgba(0,0,0,.08)}
+.bill td.n,.bill th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:10px}
+.bill tfoot td{font-weight:600;border-top:1.5px solid rgba(0,0,0,.25)}
+.strike{opacity:.45;text-decoration:line-through}
+.monthnav{display:flex;align-items:center;gap:8px}
+
+/* nav */
+.nav{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);border-radius:999px;padding:7px;display:flex;gap:4px;z-index:20;box-shadow:0 14px 40px rgba(23,22,26,.25)}
+.nav button{border:none;background:none;color:#fff;border-radius:999px;padding:13px 20px;display:flex;gap:8px;align-items:center;font-size:15px;transition:all .3s var(--spring)}
+.nav button svg{width:20px;height:20px}
+.nav button.on{background:var(--white);color:var(--ink);padding:13px 26px}
+.nav .dotrun{width:8px;height:8px;border-radius:50%;background:#F3B4E4;animation:pulse 1.2s infinite}
+@media(max-width:520px){.nav button:not(.on) span{display:none}}
+
+/* modal */
+.mbg{position:fixed;inset:0;background:rgba(23,22,26,.35);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;z-index:40;animation:fade .2s}
+@media(min-width:640px){.mbg{align-items:center}}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--white);border-radius:34px;padding:26px;width:min(520px,100%);max-height:92vh;overflow:auto;animation:pop .45s var(--spring)}
+.modal h2{margin:0 0 18px;font-size:32px;font-weight:600}
+.modal .lbl{font-size:13px;color:var(--muted);margin:16px 0 8px;display:block}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches button{width:42px;height:42px;border-radius:50%;border:none;background:var(--c);transition:transform .25s var(--spring)}
+.swatches button.on{box-shadow:0 0 0 3px var(--white),0 0 0 5px var(--ink);transform:scale(1.08)}
+.emojis button{width:42px;height:42px;border-radius:14px;border:none;background:var(--bg);font-size:20px}
+.emojis button.on{background:var(--ink)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g3 .field{padding:14px;font-size:16px}
+
+/* toast + confettis */
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:13px 22px;font-size:15px;z-index:60;animation:toast 2.8s var(--spring) forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;translate:0 -30px}10%,85%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -20px}}
+.confetti{position:fixed;width:12px;height:12px;z-index:59;pointer-events:none;border-radius:3px}
+
+.foot{margin-top:40px;text-align:center;font-size:13px;color:var(--muted)}
+.foot button{margin:0 6px}
+
+@media print{
+  body{background:#fff}
+  .nav,.noprint,.top .round{display:none!important}
+  .app{padding:0}
+  .bill{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ring-card{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo"></div>tempo</div>
+    <button class="round" data-act="add-entry" title="Ajouter du temps à la main" aria-label="Ajouter du temps à la main">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav class="nav" id="nav"></nav>
+<div id="modal-root"></div>
+
+<script>
+/* ---------- constantes ---------- */
+const KEY = 'tempo-v1';
+const COLORS = ['#C8C9F6','#F6DE84','#B9DDE8','#F7B866','#F3B4E4','#BCC98E','#F7A99A','#DCD3C2'];
+const EMOJIS = ['🌙','🍋','🌊','🍊','🌸','🌿','🍓','🐚','☕️','🎨','✨','🪴','🧁','🦋','🍄','🎈'];
+const MONTHS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const DAYS_S = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const DAYS_L = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+const MIN = 60000;
+const eur = new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const num = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+
+const I = {
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="3"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+  print:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg>',
+};
+
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2,10);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const dayKey = d => { d = new Date(d); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const fromKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
+const hhmm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+function fmtDur(ms){
+  const m = Math.round(ms/MIN);
+  if (m < 60) return `${m} min`;
+  return `${Math.floor(m/60)} h ${pad(m%60)}`;
+}
+function fmtClock(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  return `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+}
+const fmtH = min => `${num.format(min/60)} h`;
+const dur = e => e.end - e.start;
+
+/* ---------- données ---------- */
+function demo(){
+  let seed = 7;
+  const rnd = () => { seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; };
+  const clients = [
+    {id:'c1', name:'Maison Lumen', color:COLORS[0], emoji:'🌙', rate:55},
+    {id:'c2', name:'Atelier Brume', color:COLORS[1], emoji:'🍋', rate:60},
+    {id:'c3', name:'Studio Pépin', color:COLORS[4], emoji:'🌸', rate:50},
+    {id:'c4', name:'Café Ondine', color:COLORS[5], emoji:'☕️', rate:45},
+  ];
+  const tasks = {
+    c1:['Logo · recherches','Moodboard','Charte graphique','Réunion client'],
+    c2:['Packaging · déclinaisons','Étiquettes','Retouches','Appel de suivi'],
+    c3:['Posts Instagram','Maquette site','Retouches site'],
+    c4:['Menu & carte','Signalétique','Échanges mails'],
+  };
+  const entries = [];
+  const now = Date.now();
+  const today = new Date(); today.setHours(0,0,0,0);
+  for (let i = 50; i >= 0; i--){
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    if (i > 0 && (d.getDay() === 0 || d.getDay() === 6)) continue;
+    let t = new Date(d); t.setHours(9, Math.floor(rnd()*40), 0, 0);
+    const n = 2 + Math.floor(rnd()*3);
+    for (let k = 0; k < n; k++){
+      const c = clients[Math.floor(rnd()*clients.length)];
+      const list = tasks[c.id];
+      const short = rnd() < .15;
+      const m = short ? 3 + Math.floor(rnd()*10) : 20 + Math.floor(rnd()*140);
+      const start = t.getTime(), end = start + m*MIN;
+      if (end > now) break;
+      entries.push({id:uid(), clientId:c.id, task:list[Math.floor(rnd()*list.length)], start, end});
+      t = new Date(end + (10 + Math.floor(rnd()*50))*MIN);
+      if (t.getHours() === 12) t.setHours(13, 45);
+    }
+  }
+  return {clients, entries, running:null, settings:{step:15, mode:'up', scope:'task', ignore:5, minBill:0}};
+}
+function load(){
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.clients)) return s; } catch(e){}
+  return demo();
+}
+let state = load();
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+save();
+
+const ui = {
+  view:'chrono', day:dayKey(Date.now()), draft:'', client:state.clients[0]?.id,
+  month:(()=>{ const d = new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })(),
+};
+const client = id => state.clients.find(c => c.id === id) || {name:'Client supprimé', color:'#DDD', emoji:'❔', rate:0};
+
+/* ---------- calcul de facturation ---------- */
+function roundMin(m){
+  const s = state.settings;
+  if (m < s.ignore) return 0;
+  let r = m;
+  if (s.step) r = s.mode === 'up' ? Math.ceil(m/s.step - 1e-9)*s.step : Math.round(m/s.step)*s.step;
+  if (r > 0 && r < s.minBill) r = s.minBill;
+  return r;
+}
+function monthData(y, m){
+  const from = new Date(y,m,1).getTime(), to = new Date(y,m+1,1).getTime();
+  const list = state.entries.filter(e => e.start >= from && e.start < to);
+  const byClient = new Map();
+  for (const e of list){
+    if (!byClient.has(e.clientId)) byClient.set(e.clientId, new Map());
+    const tasks = byClient.get(e.clientId);
+    const key = e.task.trim() || 'Sans titre';
+    if (!tasks.has(key)) tasks.set(key, {name:key, real:0, billed:0, sessions:[]});
+    const t = tasks.get(key);
+    const mins = dur(e)/MIN;
+    t.real += mins; t.sessions.push(mins);
+  }
+  const out = [];
+  for (const [cid, tasks] of byClient){
+    const c = client(cid);
+    let real = 0, billed = 0;
+    const rows = [...tasks.values()].map(t => {
+      t.billed = state.settings.scope === 'session' ? t.sessions.reduce((a,x) => a + roundMin(x), 0) : roundMin(t.real);
+      real += t.real; billed += t.billed;
+      return t;
+    }).sort((a,b) => b.real - a.real);
+    out.push({c, cid, rows, real, billed, amount: billed/60 * (c.rate||0)});
+  }
+  out.sort((a,b) => b.real - a.real);
+  return out;
+}
+
+/* ---------- rendu ---------- */
+function render(){
+  const v = $('#view');
+  if (ui.view === 'chrono') v.innerHTML = viewChrono();
+  if (ui.view === 'clients') v.innerHTML = viewClients();
+  if (ui.view === 'recap') v.innerHTML = viewRecap();
+  renderNav();
+  tick();
+  const inp = $('#draft'); if (inp && document.activeElement !== inp) inp.value = ui.draft;
+}
+function renderNav(){
+  const items = [['chrono','Chrono',I.clock],['clients','Clients',I.people],['recap','Récap',I.chart]];
+  $('#nav').innerHTML = items.map(([k,l,ic]) =>
+    `<button class="${ui.view===k?'on':''}" data-act="nav" data-v="${k}">${ic}<span>${l}</span>${k==='chrono'&&state.running&&ui.view!=='chrono'?'<i class="dotrun"></i>':''}</button>`).join('');
+}
+function todayMs(){
+  const k = dayKey(Date.now());
+  let t = state.entries.filter(e => dayKey(e.start) === k).reduce((a,e) => a + dur(e), 0);
+  if (state.running) t += Date.now() - state.running.start;
+  return t;
+}
+function greeting(){
+  const h = new Date().getHours();
+  return h < 12 ? 'Bonjour' : h < 18 ? 'Coucou' : 'Bonsoir';
+}
+
+function viewChrono(){
+  const now = new Date();
+  const r = state.running;
+  const monthMin = monthData(now.getFullYear(), now.getMonth()).reduce((a,x) => a + x.real, 0);
+  const lastWeek = state.entries.filter(e => e.start > Date.now() - 7*864e5);
+  const counts = {};
+  lastWeek.forEach(e => counts[e.clientId] = (counts[e.clientId]||0) + dur(e));
+  const topId = Object.keys(counts).sort((a,b) => counts[b]-counts[a])[0];
+
+  let timer;
+  if (r){
+    const c = client(r.clientId);
+    timer = `
+    <section class="card timer running pop" style="--c:${c.color};--c1:#fff;--c2:${c.color}">
+      <div class="row"><span class="chip"><i class="pulse"></i> En cours · ${esc(c.emoji)} ${esc(c.name)}</span></div>
+      <div class="time display" data-live="run">00:00:00</div>
+      <div class="task">${esc(r.task)}</div>
+      <div class="spacer"></div>
+      <div class="row">
+        <button class="btn" data-act="stop">${I.stop} J'ai fini</button>
+        <button class="btn ghost sm" data-act="discard">Annuler</button>
+        <span class="spacer"></span>
+        <span style="font-size:14px;opacity:.6">depuis ${hhmm(r.start)}</span>
+      </div>
+    </section>`;
+  } else {
+    const sel = client(ui.client);
+    const recent = [...new Set(state.entries.slice(-60).map(e => e.task))].slice(-12);
+    timer = `
+    <section class="card dark timer pop" style="--c:${sel.color};--c1:${sel.color};--c2:#F3B4E4;--c3:#B9DDE8">
+      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+      <h3>Nouvelle tâche</h3>
+      <input id="draft" class="field" placeholder="Sur quoi on travaille ?" autocomplete="off" list="recent" style="max-width:calc(100% - 90px)">
+      <datalist id="recent">${recent.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
+      <div class="pick">${state.clients.map(c =>
+        `<button style="--c:${c.color}" class="${c.id===ui.client?'on':''}" data-act="pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}
+        <button data-act="new-client" style="--c:#fff"><span class="em" style="background:rgba(255,255,255,.15)">+</span>Client</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <button class="btn go" data-act="start" ${state.clients.length?'':'disabled'}>${I.play} C'est parti</button>
+        <button class="link" data-act="add-entry">ou ajouter du temps à la main</button>
+      </div>
+    </section>`;
+  }
+
+  // semaine
+  const sel = fromKey(ui.day);
+  const monday = new Date(sel); monday.setDate(sel.getDate() - ((sel.getDay()+6)%7));
+  const days = [...Array(7)].map((_,i) => { const d = new Date(monday); d.setDate(monday.getDate()+i); return d; });
+  const has = new Set(state.entries.map(e => dayKey(e.start)));
+  const todayK = dayKey(Date.now());
+  const list = state.entries.filter(e => dayKey(e.start) === ui.day).sort((a,b) => b.start - a.start);
+  const dayTotal = list.reduce((a,e) => a + dur(e), 0);
+  const label = ui.day === todayK ? "Aujourd'hui" : `${DAYS_L[sel.getDay()]} ${sel.getDate()} ${MONTHS[sel.getMonth()]}`;
+
+  return `
+  <section class="cols">
+    <div class="stack">
+      <div style="margin:6px 0 14px">
+        <p class="eyebrow">${DAYS_L[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</p>
+        <h1 class="hero display">${greeting()} <span class="face">👋</span><br>tu as travaillé <b data-live="today">0 min</b> aujourd'hui.</h1>
+        <div class="chips">
+          <span class="chip">🗓️ Ce mois-ci : <b>${fmtDur(monthMin*MIN)}</b></span>
+          ${topId ? `<span class="chip" style="--c:${client(topId).color}"><i class="sw"></i>Client de la semaine : <b>${esc(client(topId).name)}</b></span>` : ''}
+        </div>
+      </div>
+      ${timer}
+    </div>
+    <div class="stack">
+      <section class="card pop" style="animation-delay:.08s">
+        <div class="row" style="margin-bottom:14px">
+          <h3 style="opacity:1;font-size:17px;font-weight:600;text-transform:capitalize">${MONTHS[monday.getMonth()]} ${monday.getFullYear()}</h3>
+          <span class="spacer"></span>
+          <button class="round sm" data-act="week" data-d="-7" aria-label="Semaine précédente">${I.left}</button>
+          <button class="round sm dark" data-act="week" data-d="7" aria-label="Semaine suivante">${I.right}</button>
+        </div>
+        <div class="week">${days.map(d => { const k = dayKey(d); return `
+          <button class="day ${k===ui.day?'on':''} ${k===todayK?'today':''}" data-act="day" data-k="${k}">
+            <small>${DAYS_S[d.getDay()]}</small><span class="n">${d.getDate()}</span><i class="${has.has(k)?'has':''}"></i>
+          </button>`; }).join('')}
+        </div>
+      </section>
+      <div class="row" style="padding:6px 6px 0">
+        <b style="font-size:17px;text-transform:capitalize">${label}</b><span class="spacer"></span>
+        <span style="color:var(--muted);font-size:14px">${list.length ? `${list.length} session${list.length>1?'s':''} · ${fmtDur(dayTotal)}` : ''}</span>
+      </div>
+      ${list.length ? list.map((e,i) => { const c = client(e.clientId); return `
+        <div class="entry pop" style="--c:${c.color};animation-delay:${.1+i*.04}s">
+          <div class="em">${esc(c.emoji)}</div>
+          <div style="min-width:0"><div class="t">${esc(e.task)}</div><div class="s">${esc(c.name)} · ${hhmm(e.start)} → ${hhmm(e.end)}</div></div>
+          <div class="dur">${fmtDur(dur(e))}</div>
+          <div class="acts">
+            <button class="ib" data-act="edit-entry" data-id="${e.id}" aria-label="Modifier">${I.edit}</button>
+            <button class="ib dark" data-act="restart" data-id="${e.id}" aria-label="Relancer">${I.play}</button>
+          </div>
+        </div>`; }).join('') : `<div class="empty"><span class="big">🌱</span>Rien ici pour l'instant.<br>Lance le chrono ou ajoute du temps à la main.</div>`}
+    </div>
+  </section>`;
+}
+
+function viewClients(){
+  const now = new Date();
+  const md = monthData(now.getFullYear(), now.getMonth());
+  const real = id => (md.find(x => x.cid === id)?.real) || 0;
+  return `
+  <div style="margin:6px 0 22px">
+    <p class="eyebrow">${state.clients.length} client${state.clients.length>1?'s':''}</p>
+    <h1 class="hero display">Tes clients,<br><b>une couleur chacun.</b></h1>
+  </div>
+  <section class="cgrid">
+    ${state.clients.map((c,i) => `
+      <button class="ccard pop" style="--c:${c.color};animation-delay:${i*.05}s" data-act="edit-client" data-id="${c.id}">
+        <div class="em">${esc(c.emoji)}</div>
+        <div class="nm">${esc(c.name)}</div>
+        <div class="rt">${c.rate ? eur.format(c.rate)+' / h' : 'Pas de taux horaire'}</div>
+        <div class="hrs">${num.format(Math.round(real(c.id)/6)/10)}<small>h en ${MONTHS[now.getMonth()]}</small></div>
+      </button>`).join('')}
+    <button class="ccard add" data-act="new-client"><span class="plus">+</span>Nouveau client</button>
+  </section>
+  <p class="foot noprint">Tes données restent dans ce navigateur, rien n'est envoyé en ligne.<br><br>
+    <button class="link" data-act="reset-demo">Recharger les données d'exemple</button>·<button class="link" data-act="wipe">Tout effacer</button></p>`;
+}
+
+function seg(key, opts){
+  return `<div class="seg">${opts.map(([v,l]) => `<button class="${state.settings[key]===v?'on':''}" data-act="set" data-k="${key}" data-v="${v}">${l}</button>`).join('')}</div>`;
+}
+function ring(md){
+  const total = md.reduce((a,x) => a + x.billed, 0);
+  const R = 84, SW = 30, C = 2*Math.PI*R, gap = md.filter(x=>x.billed>0).length > 1 ? 10 : 0;
+  let off = 0;
+  const arcs = md.filter(x => x.billed > 0).map(x => {
+    const len = x.billed/total * C;
+    const vis = Math.max(.1, len - gap - (gap ? SW : 0));
+    const s = `<circle cx="110" cy="110" r="${R}" fill="none" stroke="${x.c.color}" stroke-width="${SW}" stroke-linecap="${gap?'round':'butt'}" stroke-dasharray="${vis} ${C}" stroke-dashoffset="${-(off + (gap?SW/2+gap/2:0))}"/>`;
+    off += len; return s;
+  }).join('');
+  return `<div class="ring"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="${R}" fill="none" stroke="rgba(0,0,0,.07)" stroke-width="${SW}"/>${arcs}</svg>
+    <div class="mid"><div><b>${num.format(Math.round(total/6)/10)}</b><span>heures à facturer</span></div></div></div>`;
+}
+function viewRecap(){
+  const {y,m} = ui.month;
+  const md = monthData(y,m);
+  const real = md.reduce((a,x) => a + x.real, 0);
+  const billed = md.reduce((a,x) => a + x.billed, 0);
+  const amount = md.reduce((a,x) => a + x.amount, 0);
+  const totalB = billed || 1;
+  return `
+  <div class="row" style="margin:0 0 10px">
+    <div class="monthnav">
+      <button class="round sm" data-act="month" data-d="-1" aria-label="Mois précédent">${I.left}</button>
+      <b style="font-size:17px;text-transform:capitalize;min-width:140px;text-align:center">${MONTHS[m]} ${y}</b>
+      <button class="round sm dark" data-act="month" data-d="1" aria-label="Mois suivant">${I.right}</button>
+    </div>
+    <span class="spacer"></span>
+    <div class="row noprint">
+      <button class="btn white sm" data-act="csv">${I.dl} CSV</button>
+      <button class="btn sm" data-act="print">${I.print} PDF</button>
+    </div>
+  </div>
+  <div style="margin:18px 0 22px">
+    <p class="eyebrow">Récap de ${MONTHS[m]}</p>
+    <h1 class="hero display">${md.length ? `<b>${fmtH(billed)}</b> à facturer,<br>soit <b>${eur.format(amount)}</b> 🎉` : `Pas encore de temps<br><b>ce mois-ci.</b>`}</h1>
+    ${md.length ? `<div class="chips"><span class="chip">⏱️ Temps réel : <b>${fmtDur(real*MIN)}</b></span><span class="chip">${billed>=real?'⬆️':'⬇️'} Écart d'arrondi : <b>${billed>=real?'+':'−'}${fmtDur(Math.abs(billed-real)*MIN)}</b></span></div>` : ''}
+  </div>
+  <section class="cols">
+    <div class="stack">
+      ${md.length ? `<section class="card ring-card pop">
+        <h3 style="margin-bottom:16px">Répartition par client</h3>
+        <div class="ring-wrap">${ring(md)}
+          <div class="legend">${md.map(x => `<div style="--c:${x.c.color}"><span class="sw">${esc(x.c.emoji)}</span>${esc(x.c.name)}<span class="pc">${Math.round(x.billed/totalB*100)} %</span></div>`).join('')}</div>
+        </div>
+      </section>` : ''}
+      ${md.map((x,i) => `
+        <section class="bill pop" style="--c:${x.c.color};animation-delay:${.05+i*.05}s">
+          <div class="head"><div class="em">${esc(x.c.emoji)}</div><div><div class="nm">${esc(x.c.name)}</div><div style="font-size:13px;opacity:.6">${x.c.rate ? eur.format(x.c.rate)+' / h' : 'Pas de taux'}</div></div><div class="amt">${eur.format(x.amount)}</div></div>
+          <table>
+            <thead><tr><th>Tâche</th><th class="n">Réel</th><th class="n">Facturé</th></tr></thead>
+            <tbody>${x.rows.map(t => `<tr><td>${esc(t.name)}</td><td class="n">${fmtDur(t.real*MIN)}</td><td class="n ${t.billed===0?'strike':''}">${t.billed===0?'non compté':fmtH(t.billed)}</td></tr>`).join('')}</tbody>
+            <tfoot><tr><td>Total</td><td class="n">${fmtDur(x.real*MIN)}</td><td class="n">${fmtH(x.billed)}</td></tr></tfoot>
+          </table>
+        </section>`).join('')}
+      ${md.length ? '' : `<div class="card empty"><span class="big">🍃</span>Rien à facturer pour ce mois.</div>`}
+    </div>
+    <section class="card pop noprint" style="animation-delay:.1s">
+      <h3 style="opacity:1;font-size:20px;font-weight:600;margin-bottom:4px" class="display">Mes règles de calcul</h3>
+      <p style="margin:0 0 6px;font-size:14px;color:var(--muted)">Le récap se met à jour en direct.</p>
+      <div class="setting"><label>Arrondir au</label>${seg('step',[[0,'Pas d\'arrondi'],[15,'¼ h'],[30,'½ h'],[60,'1 h']])}</div>
+      <div class="setting"><label>Sens de l'arrondi</label>${seg('mode',[['up','Au-dessus'],['near','Au plus proche']])}</div>
+      <div class="setting"><label>Appliquer l'arrondi</label>${seg('scope',[['session','À chaque session'],['task','Au total de chaque tâche']])}</div>
+      <div class="setting"><label>Ne pas compter les sessions de moins de</label>${seg('ignore',[[0,'Tout compter'],[5,'5 min'],[10,'10 min'],[15,'15 min']])}</div>
+      <div class="setting"><label>Durée minimum facturée par ${state.settings.scope==='session'?'session':'tâche'}</label>${seg('minBill',[[0,'Aucune'],[15,'15 min'],[30,'30 min'],[60,'1 h']])}</div>
+    </section>
+  </section>`;
+}
+
+/* ---------- chrono en direct ---------- */
+function tick(){
+  const r = state.running;
+  document.querySelectorAll('[data-live="run"]').forEach(el => el.textContent = r ? fmtClock(Date.now() - r.start) : '00:00:00');
+  document.querySelectorAll('[data-live="today"]').forEach(el => el.textContent = fmtDur(todayMs()));
+  document.title = r ? `${fmtClock(Date.now()-r.start)} · ${r.task}` : 'Tempo · le suivi du temps qui donne envie';
+}
+setInterval(tick, 1000);
+
+/* ---------- petits plaisirs ---------- */
+function toast(msg){
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+}
+function confetti(colors){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 40; i++){
+    const p = document.createElement('i'); p.className = 'confetti';
+    p.style.background = colors[i % colors.length];
+    p.style.left = (40 + Math.random()*20) + 'vw'; p.style.top = '60vh';
+    if (i%3===0) p.style.borderRadius = '50%';
+    document.body.appendChild(p);
+    const a = Math.random()*Math.PI*2, v = 200 + Math.random()*300;
+    p.animate([
+      {transform:'translate(0,0) rotate(0)', opacity:1},
+      {transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v - 250}px) rotate(${Math.random()*720}deg)`, opacity:1, offset:.6},
+      {transform:`translate(${Math.cos(a)*v*1.2}px,${Math.sin(a)*v + 200}px) rotate(${Math.random()*900}deg)`, opacity:0},
+    ], {duration:1400 + Math.random()*600, easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish = () => p.remove();
+  }
+}
+const CHEERS = ['Bien joué !','Et hop, dans la boîte !','Joli travail ✨','Une de plus 💪','Bravo !'];
+
+/* ---------- modales ---------- */
+function openModal(html){
+  $('#modal-root').innerHTML = `<div class="mbg" data-act="close-bg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;
+  const f = $('#modal-root input:not([type=date]):not([type=time])'); if (f) f.focus();
+}
+const closeModal = () => $('#modal-root').innerHTML = '';
+function ask(msg, yes, fn){
+  window._ask = fn;
+  openModal(`<h2 class="display" style="font-size:26px">${esc(msg)}</h2>
+    <div class="row" style="margin-top:8px"><span class="spacer"></span>
+      <button class="btn ghost sm" data-act="close">Non, garder</button>
+      <button class="btn" data-act="ask-yes">${esc(yes)}</button></div>`);
+}
+
+function entryModal(e){
+  const isNew = !e;
+  const base = e || (() => {
+    const end = new Date(); end.setSeconds(0,0);
+    const d = fromKey(ui.day);
+    if (dayKey(d) !== dayKey(end)) { end.setTime(d.getTime()); end.setHours(12,0,0,0); }
+    return {clientId:ui.client || state.clients[0]?.id, task:'', start:end.getTime()-60*MIN, end:end.getTime()};
+  })();
+  window._em = {clientId:base.clientId};
+  openModal(`
+    <h2 class="display">${isNew ? 'Ajouter du temps' : 'Modifier'}</h2>
+    <span class="lbl">Tâche</span>
+    <input class="field light" id="m-task" value="${esc(base.task)}" placeholder="Ex. Retouches logo">
+    <span class="lbl">Client</span>
+    <div class="pick light" id="m-clients">${state.clients.map(c => `<button style="--c:${c.color}" class="${c.id===base.clientId?'on':''}" data-act="m-pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}</div>
+    <span class="lbl">Jour, début et fin</span>
+    <div class="g3">
+      <input class="field light" type="date" id="m-date" value="${dayKey(base.start)}">
+      <input class="field light" type="time" id="m-start" value="${hhmm(base.start)}">
+      <input class="field light" type="time" id="m-end" value="${hhmm(base.end)}">
+    </div>
+    <div class="row" style="margin-top:24px">
+      ${isNew ? '' : `<button class="ib" style="background:var(--bg)" data-act="del-entry" data-id="${e.id}" aria-label="Supprimer">${I.trash}</button>`}
+      <span class="spacer"></span>
+      <button class="btn ghost sm" data-act="close">Annuler</button>
+      <button class="btn" data-act="save-entry" data-id="${e ? e.id : ''}">Enregistrer</button>
+    </div>`);
+}
+function clientModal(c){
+  const isNew = !c;
+  const used = new Set(state.clients.map(x => x.color));
+  const base = c || {name:'', rate:50, color:COLORS.find(x => !used.has(x)) || COLORS[0], emoji:EMOJIS[state.clients.length % EMOJIS.length]};
+  window._cm = {color:base.color, emoji:base.emoji};
+  openModal(`
+    <h2 class="display">${isNew ? 'Nouveau client' : esc(c.name)}</h2>
+    <span class="lbl">Nom</span>
+    <input class="field light" id="c-name" value="${esc(base.name)}" placeholder="Ex. Maison Lumen">
+    <span class="lbl">Taux horaire (€)</span>
+    <input class="field light" id="c-rate" type="number" min="0" step="1" value="${base.rate ?? ''}">
+    <span class="lbl">Couleur</span>
+    <div class="swatches" id="c-colors">${COLORS.map(x => `<button style="--c:${x}" class="${x===base.color?'on':''}" data-act="c-color" data-v="${x}" aria-label="Couleur ${x}"></button>`).join('')}</div>
+    <span class="lbl">Petit emoji</span>
+    <div class="swatches emojis" id="c-emojis">${EMOJIS.map(x => `<button class="${x===base.emoji?'on':''}" data-act="c-emoji" data-v="${x}">${x}</button>`).join('')}</div>
+    <div class="row" style="margin-top:24px">
+      ${isNew ? '' : `<button class="ib" style="background:var(--bg)" data-act="del-client" data-id="${c.id}" aria-label="Supprimer">${I.trash}</button>`}
+      <span class="spacer"></span>
+      <button class="btn ghost sm" data-act="close">Annuler</button>
+      <button class="btn" data-act="save-client" data-id="${c ? c.id : ''}">Enregistrer</button>
+    </div>`);
+}
+
+/* ---------- actions ---------- */
+function startTimer(clientId, task){
+  if (state.running) stopTimer(true);
+  state.running = {clientId, task: task.trim() || 'Sans titre', start: Date.now()};
+  ui.client = clientId; ui.draft = ''; ui.day = dayKey(Date.now());
+  save(); render();
+}
+function stopTimer(silent){
+  const r = state.running; if (!r) return;
+  const end = Date.now();
+  if (end - r.start >= 1000) state.entries.push({id:uid(), clientId:r.clientId, task:r.task, start:r.start, end});
+  state.running = null; save();
+  if (!silent){
+    const c = client(r.clientId);
+    toast(`${CHEERS[Math.floor(Math.random()*CHEERS.length)]} +${fmtDur(end - r.start)} pour ${c.name}`);
+    confetti([c.color,'#17161A','#F3B4E4','#F6DE84','#B9DDE8']);
+    render();
+  }
+}
+function download(name, text){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff'+text], {type:'text/csv;charset=utf-8'}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+const A = {
+  nav: d => { ui.view = d.v; window.scrollTo({top:0, behavior:'smooth'}); render(); },
+  pick: d => { ui.client = d.id; render(); },
+  start: () => startTimer(ui.client, $('#draft')?.value || ui.draft),
+  stop: () => stopTimer(false),
+  discard: () => ask('Annuler ce chrono sans l\'enregistrer ?', 'Oui, annuler', () => { state.running = null; save(); render(); }),
+  restart: d => { const e = state.entries.find(x => x.id === d.id); if (e) startTimer(e.clientId, e.task); },
+  day: d => { ui.day = d.k; render(); },
+  week: d => { const x = fromKey(ui.day); x.setDate(x.getDate() + Number(d.d)); ui.day = dayKey(x); render(); },
+  month: d => { const x = new Date(ui.month.y, ui.month.m + Number(d.d), 1); ui.month = {y:x.getFullYear(), m:x.getMonth()}; render(); },
+  set: d => { const v = isNaN(Number(d.v)) ? d.v : Number(d.v); state.settings[d.k] = v; save(); render(); },
+  csv: () => {
+    const {y,m} = ui.month; const md = monthData(y,m);
+    const h = n => num.format(Math.round(n/60*100)/100);
+    const lines = [['Client','Tâche','Temps réel (h)','Temps facturé (h)','Taux (€/h)','Montant (€)'].join(';')];
+    md.forEach(x => x.rows.forEach(t => lines.push([x.c.name, t.name, h(t.real), h(t.billed), x.c.rate||0, num.format(Math.round(t.billed/60*(x.c.rate||0)*100)/100)].map(v => `"${String(v).replace(/"/g,'""')}"`).join(';'))));
+    download(`tempo-${y}-${pad(m+1)}.csv`, lines.join('\n'));
+    toast('Récap téléchargé 📄');
+  },
+  print: () => window.print(),
+  'add-entry': () => { if (!state.clients.length) return clientModal(); entryModal(); },
+  'edit-entry': d => entryModal(state.entries.find(x => x.id === d.id)),
+  'm-pick': (d, el) => { window._em.clientId = d.id; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
+  'save-entry': d => {
+    const task = $('#m-task').value.trim() || 'Sans titre';
+    const date = $('#m-date').value, s = $('#m-start').value, e = $('#m-end').value;
+    if (!date || !s || !e || !window._em.clientId) return toast('Il manque une info 🙈');
+    const start = new Date(`${date}T${s}`).getTime();
+    let end = new Date(`${date}T${e}`).getTime();
+    if (end <= start) end += 864e5; // passe minuit
+    if (d.id){ Object.assign(state.entries.find(x => x.id === d.id), {task, clientId:window._em.clientId, start, end}); }
+    else state.entries.push({id:uid(), clientId:window._em.clientId, task, start, end});
+    ui.day = date; save(); closeModal(); render(); toast(`Enregistré : ${fmtDur(end-start)} ✨`);
+  },
+  'del-entry': d => { state.entries = state.entries.filter(x => x.id !== d.id); save(); closeModal(); render(); toast('Supprimé'); },
+  'new-client': () => clientModal(),
+  'edit-client': d => clientModal(state.clients.find(x => x.id === d.id)),
+  'c-color': (d, el) => { window._cm.color = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
+  'c-emoji': (d, el) => { window._cm.emoji = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
+  'save-client': d => {
+    const name = $('#c-name').value.trim(); if (!name) return toast('Donne-lui un petit nom 🙂');
+    const rate = Number($('#c-rate').value) || 0;
+    if (d.id) Object.assign(state.clients.find(x => x.id === d.id), {name, rate, color:window._cm.color, emoji:window._cm.emoji});
+    else { const c = {id:uid(), name, rate, color:window._cm.color, emoji:window._cm.emoji}; state.clients.push(c); ui.client = c.id; }
+    save(); closeModal(); render();
+  },
+  'del-client': d => {
+    const n = state.entries.filter(x => x.clientId === d.id).length;
+    ask(n ? `Supprimer ce client et ses ${n} sessions ?` : 'Supprimer ce client ?', 'Supprimer', () => {
+    state.clients = state.clients.filter(x => x.id !== d.id);
+    state.entries = state.entries.filter(x => x.clientId !== d.id);
+    if (state.running?.clientId === d.id) state.running = null;
+    if (ui.client === d.id) ui.client = state.clients[0]?.id;
+    save(); closeModal(); render();
+    });
+  },
+  'reset-demo': () => ask('Remplacer tes données par les données d\'exemple ?', 'Remplacer', () => { state = demo(); ui.client = state.clients[0].id; save(); render(); toast('Données d\'exemple rechargées'); }),
+  wipe: () => ask('Tout effacer ? Clients et temps seront supprimés.', 'Tout effacer', () => { state = {clients:[], entries:[], running:null, settings:state.settings}; ui.client = undefined; save(); render(); }),
+  'ask-yes': () => { const f = window._ask; closeModal(); if (f) f(); },
+  close: () => closeModal(),
+  'close-bg': (d, el, ev) => { if (ev.target === el) closeModal(); },
+};
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const fn = A[el.dataset.act]; if (fn) fn(el.dataset, el, ev);
+});
+document.addEventListener('input', ev => { if (ev.target.id === 'draft') ui.draft = ev.target.value; });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape') closeModal();
+  if (ev.key === 'Enter' && ev.target.id === 'draft') A.start();
+});
+render();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

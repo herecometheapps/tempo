@@ -1,0 +1,15 @@
+{
+  "name": "Tempo · suivi du temps",
+  "short_name": "Tempo",
+  "description": "Le suivi du temps qui donne envie : un chrono par tâche, une couleur par client, un récap mensuel.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#F4F1EA",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
