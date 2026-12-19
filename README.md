@@ -2,7 +2,7 @@
 
 **Le suivi du temps qui donne envie.** Un petit outil pour designers freelances : un chrono par tâche, une couleur par client, et un récap mensuel qui calcule ce qu'il y a à facturer selon mes propres règles d'arrondi.
 
-👉 **[Essayer la démo](https://VOTRE-PSEUDO.github.io/tempo/)** — rien à installer, pas de compte. L'appli est préremplie avec des clients fictifs.
+👉 **[Essayer la démo](https://herecometheapps.github.io/tempo/)** — rien à installer, pas de compte. L'appli est préremplie avec des clients fictifs.
 
 ![Écran Chrono](captures/chrono.png)
 
