@@ -14,7 +14,7 @@ Suivre mon temps, c'est la tâche que je repousse toujours, et mon tableau Excel
 
 - **Chrono** : je tape la tâche, je choisis le client, « C'est parti ». À l'arrêt, une pluie de confettis.
 - **Catégories par client** : suivi sur trois niveaux, Client › Catégorie › Tâche (ex. Atelier Brume › Marketing/Ads › Black Friday), avec sous-totaux par catégorie dans le récap.
-- **Ajout manuel** et **relance d'une tâche** en un clic, navigation jour par jour.
+- **Ajout manuel**, au choix avec une simple durée (raccourcis 15 min, 1 h 30…) ou avec les horaires de début et de fin, et **relance d'une tâche** en un clic, navigation jour par jour.
 - **Clients** : chacun a sa couleur, son emoji, son taux horaire et sa devise (€, $, £, CHF…), pour les clients à l'étranger.
 - **Récap mensuel** : heures à facturer, montant, répartition par client et détail par tâche.
 - **Règles de calcul réglables** : arrondi au ¼ h, ½ h ou à l'heure ; au-dessus ou au plus proche ; par session ou par tâche ; sessions trop courtes ignorées ; durée minimum facturée.
