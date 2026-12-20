@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Tempo">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#F4F1EA; --ink:#17161A; --muted:#8C877E; --line:#E3DDD1; --white:#FFFDF9;
@@ -27,7 +27,7 @@ html,body{margin:0;overflow-x:hidden}
 body{font-family:'Inter Tight',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.display{font-family:'Bricolage Grotesque','Inter Tight',sans-serif;letter-spacing:-.035em}
+.display{font-family:'Schibsted Grotesk','Inter Tight',sans-serif;letter-spacing:-.035em}
 .app{max-width:1140px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(130px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 
 /* header */
@@ -36,9 +36,9 @@ button{cursor:pointer}
 .acct i{position:absolute;right:1px;bottom:1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg);background:#9BC27A}
 .acct i.saving{background:#F7B866}.acct i.error{background:#E5604F}
 .msg{font-size:14px;margin:12px 0 0;color:var(--muted)}.msg.err{color:#C0392B}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:-.04em}
-.logo{width:34px;height:34px;border-radius:50%;background:conic-gradient(#C8C9F6 0 25%,#F6DE84 0 50%,#F3B4E4 0 75%,#B9DDE8 0);display:grid;place-items:center;animation:spin 14s linear infinite}
-.logo::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Schibsted Grotesk';font-weight:800;font-size:24px;letter-spacing:-.04em}
+.logo{width:34px;height:34px;color:var(--ink);flex:none;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.brand:hover .logo{transform:rotate(-30deg)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .round{width:46px;height:46px;border-radius:50%;border:none;background:var(--white);display:grid;place-items:center;transition:transform .25s var(--spring)}
 .round:hover{transform:scale(1.08) rotate(-6deg)}
@@ -73,7 +73,7 @@ button{cursor:pointer}
 
 /* timer */
 .timer{min-height:330px;display:flex;flex-direction:column;gap:16px}
-.timer .time{font-family:'Bricolage Grotesque';font-weight:400;font-size:clamp(64px,10vw,104px);line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.timer .time{font-family:'Schibsted Grotesk';font-weight:400;font-size:clamp(64px,10vw,104px);line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .timer .task{font-size:22px;font-weight:600}
 .timer.running{background:var(--c);color:var(--ink)}
 .pulse{width:10px;height:10px;border-radius:50%;background:var(--ink);animation:pulse 1.2s ease-in-out infinite}
@@ -117,7 +117,7 @@ button{cursor:pointer}
 .entry .em{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:22px;flex:none}
 .entry .t{font-weight:600;font-size:17px;line-height:1.2}
 .entry .s{font-size:13px;opacity:.65;margin-top:2px}
-.entry .dur{margin-left:auto;font-family:'Bricolage Grotesque';font-size:24px;letter-spacing:-.03em;white-space:nowrap}
+.entry .dur{margin-left:auto;font-family:'Schibsted Grotesk';font-size:24px;letter-spacing:-.03em;white-space:nowrap}
 .entry .acts{display:flex;gap:6px}
 .ib{width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.6);display:grid;place-items:center;flex:none;transition:transform .25s var(--spring)}
 .ib:hover{transform:scale(1.1)}
@@ -131,9 +131,9 @@ button{cursor:pointer}
 .ccard{background:var(--c);border-radius:var(--r);padding:22px;min-height:220px;display:flex;flex-direction:column;position:relative;overflow:hidden;border:none;text-align:left;transition:transform .3s var(--spring)}
 .ccard:hover{transform:translateY(-4px) rotate(-.6deg)}
 .ccard .em{font-size:34px;width:62px;height:62px;border-radius:20px;background:rgba(255,255,255,.55);display:grid;place-items:center}
-.ccard .nm{font-family:'Bricolage Grotesque';font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:14px;line-height:1}
+.ccard .nm{font-family:'Schibsted Grotesk';font-weight:600;font-size:28px;letter-spacing:-.03em;margin-top:14px;line-height:1}
 .ccard .rt{font-size:14px;opacity:.65;margin-top:4px}
-.ccard .hrs{margin-top:auto;font-family:'Bricolage Grotesque';font-size:46px;letter-spacing:-.04em;line-height:1;padding-top:18px}
+.ccard .hrs{margin-top:auto;font-family:'Schibsted Grotesk';font-size:46px;letter-spacing:-.04em;line-height:1;padding-top:18px}
 .ccard .hrs small{font-family:'Inter Tight';font-size:14px;letter-spacing:0;opacity:.65;margin-left:4px}
 .ccard.add{background:transparent;border:2px dashed #CFC8BA;align-items:center;justify-content:center;color:var(--muted);font-size:16px;gap:10px}
 .ccard.add .plus{width:62px;height:62px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:30px}
@@ -152,7 +152,7 @@ button{cursor:pointer}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring svg circle{transition:stroke-dasharray .8s var(--spring),stroke-dashoffset .8s var(--spring)}
 .ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.ring .mid b{font-family:'Bricolage Grotesque';font-size:50px;font-weight:600;letter-spacing:-.05em;display:block;line-height:1}
+.ring .mid b{font-family:'Schibsted Grotesk';font-size:50px;font-weight:600;letter-spacing:-.05em;display:block;line-height:1}
 .ring .mid span{font-size:13px;opacity:.6}
 .legend{display:grid;gap:8px;flex:1;min-width:170px}
 .legend div{display:flex;align-items:center;gap:8px;font-size:14px}
@@ -161,8 +161,8 @@ button{cursor:pointer}
 .bill{background:var(--c);border-radius:var(--r);padding:22px}
 .bill .head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .bill .head .em{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:22px}
-.bill .head .nm{font-family:'Bricolage Grotesque';font-weight:600;font-size:24px;letter-spacing:-.03em}
-.bill .head .amt{margin-left:auto;font-family:'Bricolage Grotesque';font-size:34px;letter-spacing:-.04em}
+.bill .head .nm{font-family:'Schibsted Grotesk';font-weight:600;font-size:24px;letter-spacing:-.03em}
+.bill .head .amt{margin-left:auto;font-family:'Schibsted Grotesk';font-size:34px;letter-spacing:-.04em}
 .bill table{width:100%;border-collapse:collapse;font-size:14px}
 .bill th{text-align:left;font-weight:500;opacity:.55;padding:6px 0;font-size:12px}
 .bill td{padding:9px 0;border-top:1px solid rgba(0,0,0,.08)}
@@ -197,6 +197,12 @@ button{cursor:pointer}
 .emojis button.on{background:var(--ink)}
 .g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .g3 .field{padding:14px;font-size:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g2 .field{padding:14px 16px;font-size:16px}
+.field.dur input::-webkit-inner-spin-button{display:none}.field.dur input{-moz-appearance:textfield}
+.field.dur{display:flex;align-items:center;gap:6px;cursor:text}
+.field.dur input{width:100%;min-width:0;border:none;background:none;outline:none;font:inherit;font-size:20px;font-weight:600;text-align:right}
+.field.dur span{color:var(--muted);font-size:14px}
+.quick{margin-top:8px}.quick button{padding:8px 13px;font-size:13px}
 
 /* toast + confettis */
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:13px 22px;font-size:15px;z-index:60;animation:toast 2.8s var(--spring) forwards;white-space:nowrap}
@@ -208,6 +214,78 @@ button{cursor:pointer}
 .foot .btn{margin:4px}
 select.field{appearance:none;cursor:pointer}
 
+
+/* ---------- v2 : une colonne, stats à droite, nav latérale sur ordinateur ---------- */
+.chrono-grid{display:grid;gap:28px;align-items:start}
+.main-col{display:flex;flex-direction:column;gap:14px;min-width:0;max-width:720px;width:100%}
+.head{margin:4px 0 2px}
+.weekbar{display:flex;align-items:center;gap:8px}
+.weekbar .week{flex:1;min-width:0}
+.back-today{align-self:flex-start;margin-top:-4px}
+.timer{min-height:0}
+.card.timer{overflow:visible;z-index:5}
+.blobs{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.main-col #draft{max-width:calc(100% - 110px)}
+@media(max-width:600px){.main-col #draft{max-width:calc(100% - 50px)}.weekbar{gap:4px}.weekbar .round{width:34px;height:34px}}
+.list-head{padding:14px 4px 0}.list-head b{font-size:17px}
+.side-brand,.side-foot{display:none}
+/* menu déroulant client */
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;align-items:center;gap:10px;border:none;border-radius:20px;padding:10px 16px 10px 10px;background:rgba(255,255,255,.09);color:#fff;font-size:16px;text-align:left}
+.dd-btn .em,.dd-menu .em{width:34px;height:34px;border-radius:12px;background:var(--c);display:grid;place-items:center;font-size:17px;flex:none}
+.dd-btn .nm{flex:1;font-weight:600}
+.dd-btn svg{width:20px;height:20px;opacity:.7;transition:transform .2s}
+.dd-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.dd-menu{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:10;background:var(--white);color:var(--ink);border-radius:22px;padding:8px;box-shadow:0 20px 50px rgba(23,22,26,.25);max-height:320px;overflow:auto;animation:pop .3s var(--spring)}
+.dd-menu button{width:100%;display:flex;align-items:center;gap:12px;border:none;background:none;border-radius:14px;padding:8px;font-size:15px;text-align:left}
+.dd-menu button:hover,.dd-menu button.on{background:var(--bg)}
+.dd-menu .ck{margin-left:auto;font-weight:700;padding-right:6px}
+.dd-menu .add .em{background:var(--ink);color:#fff}
+/* stats */
+.stats{display:none;flex-direction:column;gap:12px}
+.stats h3{opacity:.6;font-size:14px;font-weight:500;margin:0}
+.stats .big{font-size:40px;font-weight:600;letter-spacing:-.04em;margin:4px 0 2px}
+.stats .sub{margin:0;font-size:14px;color:var(--muted);line-height:1.45}.stats .sub b{color:var(--ink)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:130px;margin-top:14px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.bar .col{flex:1;width:100%;display:flex;flex-direction:column-reverse;gap:2px;background:var(--bg);border-radius:10px;overflow:hidden}
+.bar .col i{display:block;width:100%}
+.bar small{font-size:12px;color:var(--muted)}
+.stats .card{overflow:visible}
+.bar{position:relative;cursor:pointer;outline:none}
+.bar .col{transition:transform .25s var(--spring)}
+.bar:hover .col,.bar:focus-visible .col{transform:scaleY(1.03);box-shadow:0 0 0 2px var(--ink)}
+.tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translate(-50%,6px);background:var(--ink);color:#fff;border-radius:16px;padding:12px 14px;min-width:190px;font-size:13px;display:grid;gap:6px;opacity:0;pointer-events:none;transition:opacity .15s,transform .2s var(--spring);z-index:20;box-shadow:0 14px 34px rgba(23,22,26,.25)}
+.tip.l{left:0;transform:translate(0,6px)}.tip.r{left:auto;right:0;transform:translate(0,6px)}
+.bar:hover .tip,.bar:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+.bar:hover .tip.l,.bar:focus-visible .tip.l,.bar:hover .tip.r,.bar:focus-visible .tip.r{transform:none}
+.tip b{font-weight:600;margin-bottom:2px;white-space:nowrap}.tip b::first-letter{text-transform:uppercase}
+.tip div{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.tip i{width:10px;height:10px;border-radius:50%;flex:none}
+.tip em{font-style:normal;margin-left:auto;padding-left:12px;opacity:.75}.bar.today small{color:var(--ink);font-weight:700}
+.tops{display:grid;gap:12px;margin-top:18px}
+.top-row{display:flex;gap:10px;align-items:center}
+.top-row .em{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:16px;flex:none}
+.top-row .w{flex:1;min-width:0}.top-row .nm{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.top-row .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:8px;border-radius:99px;background:var(--bg);margin-top:5px;overflow:hidden}.track i{display:block;height:100%;border-radius:99px}
+@media(min-width:900px){
+  .stats{display:flex}
+  .top{display:none}
+  .app{margin-left:250px;max-width:1180px;padding:40px 40px 60px}
+  .nav{left:0;top:0;bottom:0;transform:none;width:250px;flex-direction:column;align-items:stretch;border-radius:0;background:transparent;box-shadow:none;padding:30px 22px;gap:6px;border-right:1px solid var(--line)}
+  .nav button{color:var(--ink);padding:14px 18px;font-size:16px;justify-content:flex-start}
+  .nav button.on{background:var(--ink);color:#fff;padding:14px 18px}
+  .nav button:not(.on):hover{background:var(--white)}
+  .nav .side-brand{display:flex;margin:0 6px 26px}
+  .nav .side-foot{display:flex;flex-direction:column;gap:10px;margin-top:auto;align-items:flex-start}
+  .nav .side-foot .btn{color:var(--ink);background:var(--white);padding:12px 18px;justify-content:center}
+  .nav .side-foot .btn.white{width:100%}
+  .nav .side-foot #account2,.nav .side-foot #account2>.btn{width:100%}
+  .nav .side-foot .round{color:var(--ink);padding:0}
+  .nav .side-foot .acct{background:var(--white)}
+}
+@media(min-width:1180px){.chrono-grid{grid-template-columns:minmax(0,1fr) 330px}.stats{position:sticky;top:40px}}
 @media print{
   body{background:#fff}
   .nav,.noprint,.top .round{display:none!important}
@@ -221,7 +299,7 @@ select.field{appearance:none;cursor:pointer}
 <body>
 <div class="app">
   <header class="top">
-    <div class="brand"><div class="logo"></div>tempo</div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.00 20.00A30 30 0 0 1 50.00 80.00" fill="none" stroke="currentColor" stroke-width="16"/><path d="M45.43 71.52L42.10 87.17" stroke="currentColor" stroke-width="1.60"/><path d="M39.23 69.19L31.40 83.14" stroke="currentColor" stroke-width="2.55"/><path d="M34.02 65.12L22.39 76.11" stroke="currentColor" stroke-width="3.50"/><path d="M30.24 59.68L15.87 66.72" stroke="currentColor" stroke-width="4.45"/><path d="M28.26 53.37L12.45 55.81" stroke="currentColor" stroke-width="5.40"/><path d="M28.24 46.75L12.42 44.38" stroke="currentColor" stroke-width="6.35"/><path d="M30.19 40.42L15.79 33.46" stroke="currentColor" stroke-width="7.30"/><path d="M33.94 34.97L22.25 24.04" stroke="currentColor" stroke-width="8.25"/><path d="M39.13 30.87L31.23 16.96" stroke="currentColor" stroke-width="9.20"/><path d="M45.31 28.50L41.90 12.87" stroke="currentColor" stroke-width="10.15"/></svg>tempo</div>
     <span class="spacer"></span>
     <span id="account"></span>
     <button class="round" data-act="add-entry" title="Ajouter du temps à la main" aria-label="Ajouter du temps à la main">
@@ -340,7 +418,7 @@ const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); queuePush
 save();
 
 const ui = {
-  view:'chrono', day:dayKey(Date.now()), draft:'', client:state.clients[0]?.id, cat:'',
+  view:'chrono', day:dayKey(Date.now()), draft:'', client:state.clients[0]?.id, cat:'', dd:false,
   month:(()=>{ const d = new Date(); return {y:d.getFullYear(), m:d.getMonth()}; })(),
 };
 const client = id => state.clients.find(c => c.id === id) || {name:'Client supprimé', color:'#DDD', emoji:'❔', rate:0, cats:[]};
@@ -410,8 +488,9 @@ function render(){
 }
 function renderNav(){
   const items = [['chrono','Chrono',I.clock],['clients','Clients',I.people],['recap','Récap',I.chart]];
-  $('#nav').innerHTML = items.map(([k,l,ic]) =>
-    `<button class="${ui.view===k?'on':''}" data-act="nav" data-v="${k}">${ic}<span>${l}</span>${k==='chrono'&&state.running&&ui.view!=='chrono'?'<i class="dotrun"></i>':''}</button>`).join('');
+  $('#nav').innerHTML = `<div class="side-brand brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.00 20.00A30 30 0 0 1 50.00 80.00" fill="none" stroke="currentColor" stroke-width="16"/><path d="M45.43 71.52L42.10 87.17" stroke="currentColor" stroke-width="1.60"/><path d="M39.23 69.19L31.40 83.14" stroke="currentColor" stroke-width="2.55"/><path d="M34.02 65.12L22.39 76.11" stroke="currentColor" stroke-width="3.50"/><path d="M30.24 59.68L15.87 66.72" stroke="currentColor" stroke-width="4.45"/><path d="M28.26 53.37L12.45 55.81" stroke="currentColor" stroke-width="5.40"/><path d="M28.24 46.75L12.42 44.38" stroke="currentColor" stroke-width="6.35"/><path d="M30.19 40.42L15.79 33.46" stroke="currentColor" stroke-width="7.30"/><path d="M33.94 34.97L22.25 24.04" stroke="currentColor" stroke-width="8.25"/><path d="M39.13 30.87L31.23 16.96" stroke="currentColor" stroke-width="9.20"/><path d="M45.31 28.50L41.90 12.87" stroke="currentColor" stroke-width="10.15"/></svg>tempo</div>` + items.map(([k,l,ic]) =>
+    `<button class="${ui.view===k?'on':''}" data-act="nav" data-v="${k}">${ic}<span>${l}</span>${k==='chrono'&&state.running&&ui.view!=='chrono'?'<i class="dotrun"></i>':''}</button>`).join('')
+    + `<div class="side-foot"><button class="btn white sm" data-act="add-entry">+ Ajouter du temps</button><span id="account2"></span></div>`;
 }
 function todayMs(){
   const k = dayKey(Date.now());
@@ -424,25 +503,72 @@ function greeting(){
   return h < 12 ? 'Bonjour' : h < 18 ? 'Coucou' : 'Bonsoir';
 }
 
-function viewChrono(){
+function dayMs(k){
+  let t = state.entries.filter(e => dayKey(e.start) === k).reduce((a,e) => a + dur(e), 0);
+  if (state.running && k === dayKey(Date.now())) t += Date.now() - state.running.start;
+  return t;
+}
+function clientDropdown(){
+  const sel = state.clients.find(c => c.id === ui.client);
+  return `<div class="dd">
+    <button class="dd-btn" data-act="dd" aria-expanded="${ui.dd?'true':'false'}" style="--c:${sel ? sel.color : '#fff'}">
+      ${sel ? `<span class="em">${esc(sel.emoji)}</span><span class="nm">${esc(sel.name)}</span>` : `<span class="nm">Choisir un client</span>`}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    ${ui.dd ? `<div class="dd-menu" role="listbox">
+      ${state.clients.map(c => `<button role="option" class="${c.id===ui.client?'on':''}" style="--c:${c.color}" data-act="pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}${c.id===ui.client?'<span class="ck">✓</span>':''}</button>`).join('')}
+      <button data-act="new-client" class="add"><span class="em">+</span>Nouveau client</button>
+    </div>` : ''}
+  </div>`;
+}
+function viewStats(){
   const now = new Date();
-  const r = state.running;
-  const monthMin = monthData(now.getFullYear(), now.getMonth()).reduce((a,x) => a + x.real, 0);
-  const lastWeek = state.entries.filter(e => e.start > Date.now() - 7*864e5);
-  const counts = {};
-  lastWeek.forEach(e => counts[e.clientId] = (counts[e.clientId]||0) + dur(e));
-  const topId = Object.keys(counts).sort((a,b) => counts[b]-counts[a])[0];
+  const monday = new Date(now); monday.setHours(0,0,0,0); monday.setDate(now.getDate() - ((now.getDay()+6)%7));
+  const days = [...Array(7)].map((_,i) => { const d = new Date(monday); d.setDate(monday.getDate()+i); return d; });
+  const per = days.map(d => {
+    const k = dayKey(d);
+    const byC = {}; state.entries.filter(e => dayKey(e.start) === k).forEach(e => byC[e.clientId] = (byC[e.clientId]||0) + dur(e)/MIN);
+    if (state.running && k === dayKey(Date.now())) byC[state.running.clientId] = (byC[state.running.clientId]||0) + (Date.now()-state.running.start)/MIN;
+    return {d, byC, tot:Object.values(byC).reduce((a,x) => a+x, 0)};
+  });
+  const weekTot = per.reduce((a,x) => a + x.tot, 0);
+  const max = Math.max(60, ...per.map(x => x.tot));
+  const md = monthData(now.getFullYear(), now.getMonth());
+  const monthBilled = md.reduce((a,x) => a + x.billed, 0);
+  const monthReal = md.reduce((a,x) => a + x.real, 0);
+  const top = md.slice(0, 4);
+  return `<aside class="stats">
+    <section class="card pop">
+      <h3>Cette semaine</h3>
+      <div class="big display">${fmtDur(weekTot*MIN)}</div>
+      <div class="bars">${per.map((x,i) => { const rows = Object.entries(x.byC).sort((a,b) => b[1]-a[1]); return `<div class="bar ${dayKey(x.d)===dayKey(now)?'today':''}" tabindex="0" data-act="day" data-k="${dayKey(x.d)}">
+        <div class="col">${Object.entries(x.byC).map(([cid,m]) => `<i style="height:${m/max*100}%;background:${client(cid).color}"></i>`).join('')}</div>
+        <small>${DAYS_S[x.d.getDay()][0]}</small>
+        <div class="tip ${i < 2 ? 'l' : i > 4 ? 'r' : ''}"><b>${DAYS_L[x.d.getDay()]} ${x.d.getDate()} · ${fmtDur(x.tot*MIN)}</b>
+          ${rows.length ? rows.map(([cid,m]) => `<div><i style="background:${client(cid).color}"></i><span>${esc(client(cid).name)}</span><em>${fmtDur(m*MIN)}</em></div>`).join('') : '<div><span>Rien d\'enregistré</span></div>'}
+        </div></div>`; }).join('')}</div>
+    </section>
+    <section class="card pop" style="animation-delay:.05s">
+      <h3>${MONTHS[now.getMonth()][0].toUpperCase()+MONTHS[now.getMonth()].slice(1)}</h3>
+      <div class="big display">${fmtH(monthBilled)}</div>
+      <p class="sub">à facturer${md.length ? `, soit <b>${moneyTotals(md)}</b>` : ''}<br>${fmtDur(monthReal*MIN)} de temps réel</p>
+      ${top.length ? `<div class="tops">${top.map(x => `<div class="top-row"><span class="em" style="background:${x.c.color}">${esc(x.c.emoji)}</span><div class="w"><div class="nm"><span>${esc(x.c.name)}</span><b>${fmtH(x.billed)}</b></div><div class="track"><i style="width:${monthBilled ? x.billed/monthBilled*100 : 0}%;background:${x.c.color}"></i></div></div></div>`).join('')}</div>` : ''}
+      <button class="link" data-act="nav" data-v="recap" style="margin-top:14px">Voir le récap complet</button>
+    </section>
+  </aside>`;
+}
 
+function viewChrono(){
+  const r = state.running;
   let timer;
   if (r){
     const c = client(r.clientId);
     timer = `
-    <section class="card timer running pop" style="--c:${c.color};--c1:#fff;--c2:${c.color}">
+    <section class="card timer running pop" style="--c:${c.color}">
       <div class="row"><span class="chip"><i class="pulse"></i> En cours · ${esc(c.emoji)} ${esc(c.name)}</span></div>
       <div class="time display" data-live="run">00:00:00</div>
       <div class="task">${r.cat ? `<span style="opacity:.6;font-weight:500">${esc(r.cat)} › </span>` : ''}${esc(r.task)}</div>
-      <div class="spacer"></div>
-      <div class="row">
+      <div class="row" style="margin-top:6px">
         <button class="btn" data-act="stop">${I.stop} J'ai fini</button>
         <button class="btn ghost sm" data-act="discard">Annuler</button>
         <span class="spacer"></span>
@@ -454,76 +580,65 @@ function viewChrono(){
     const recent = [...new Set(state.entries.slice(-60).map(e => e.task))].slice(-12);
     timer = `
     <section class="card dark timer pop" style="--c:${sel.color};--c1:${sel.color};--c2:#F3B4E4;--c3:#B9DDE8">
-      <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+      <div class="blobs"><span class="blob b1"></span><span class="blob b2"></span></div>
       <h3>Nouvelle tâche</h3>
-      <input id="draft" class="field" placeholder="Sur quoi on travaille ?" autocomplete="off" list="recent" style="max-width:calc(100% - 90px)">
+      <input id="draft" class="field" placeholder="Sur quoi on travaille ?" autocomplete="off" list="recent">
       <datalist id="recent">${recent.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
-      <div class="pick">${state.clients.map(c =>
-        `<button style="--c:${c.color}" class="${c.id===ui.client?'on':''}" data-act="pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}
-        <button data-act="new-client" style="--c:#fff"><span class="em" style="background:rgba(255,255,255,.15)">+</span>Client</button>
-      </div>
+      ${state.clients.length ? clientDropdown() : `<button class="btn white sm" data-act="new-client" style="align-self:flex-start">+ Créer un premier client</button>`}
       ${catPick(state.clients.find(c => c.id === ui.client), ui.cat, 'pick-cat')}
-      <div class="spacer"></div>
-      <div class="row">
+      <div class="row" style="margin-top:6px">
         <button class="btn go" data-act="start" ${state.clients.length?'':'disabled'}>${I.play} C'est parti</button>
         <button class="link" data-act="add-entry">ou ajouter du temps à la main</button>
       </div>
     </section>`;
   }
 
-  // semaine
   const sel = fromKey(ui.day);
   const monday = new Date(sel); monday.setDate(sel.getDate() - ((sel.getDay()+6)%7));
   const days = [...Array(7)].map((_,i) => { const d = new Date(monday); d.setDate(monday.getDate()+i); return d; });
   const has = new Set(state.entries.map(e => dayKey(e.start)));
   const todayK = dayKey(Date.now());
+  const isToday = ui.day === todayK;
   const list = state.entries.filter(e => dayKey(e.start) === ui.day).sort((a,b) => b.start - a.start);
-  const dayTotal = list.reduce((a,e) => a + dur(e), 0);
-  const label = ui.day === todayK ? "Aujourd'hui" : `${DAYS_L[sel.getDay()]} ${sel.getDate()} ${MONTHS[sel.getMonth()]}`;
+  const dayName = `${DAYS_L[sel.getDay()]} ${sel.getDate()} ${MONTHS[sel.getMonth()]}`;
 
   return `
-  <section class="cols">
-    <div class="stack">
-      <div style="margin:6px 0 14px">
-        <p class="eyebrow">${DAYS_L[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}</p>
-        <h1 class="hero display">${greeting()} <span class="face">👋</span><br>tu as travaillé <b data-live="today">0 min</b> aujourd'hui.</h1>
-        <div class="chips">
-          <span class="chip">🗓️ Ce mois-ci : <b>${fmtDur(monthMin*MIN)}</b></span>
-          ${topId ? `<span class="chip" style="--c:${client(topId).color}"><i class="sw"></i>Client de la semaine : <b>${esc(client(topId).name)}</b></span>` : ''}
-        </div>
-      </div>
-      ${timer}
-    </div>
-    <div class="stack">
-      <section class="card pop" style="animation-delay:.08s">
-        <div class="row" style="margin-bottom:14px">
-          <h3 style="opacity:1;font-size:17px;font-weight:600;text-transform:capitalize">${MONTHS[monday.getMonth()]} ${monday.getFullYear()}</h3>
-          <span class="spacer"></span>
-          <button class="round sm" data-act="week" data-d="-7" aria-label="Semaine précédente">${I.left}</button>
-          <button class="round sm dark" data-act="week" data-d="7" aria-label="Semaine suivante">${I.right}</button>
-        </div>
+  <div class="chrono-grid">
+    <div class="main-col">
+      <header class="head">
+        <p class="eyebrow">${isToday ? "Aujourd'hui · " + dayName : dayName[0].toUpperCase() + dayName.slice(1)}</p>
+        <h1 class="hero display"><b data-live="day">${fmtDur(dayMs(ui.day))}</b> ${isToday ? "enregistrées<br>aujourd'hui." : `enregistrées<br>le ${DAYS_L[sel.getDay()]} ${sel.getDate()}.`}</h1>
+      </header>
+      <section class="weekbar">
+        <button class="round sm" data-act="week" data-d="-7" aria-label="Semaine précédente">${I.left}</button>
         <div class="week">${days.map(d => { const k = dayKey(d); return `
           <button class="day ${k===ui.day?'on':''} ${k===todayK?'today':''}" data-act="day" data-k="${k}">
             <small>${DAYS_S[d.getDay()]}</small><span class="n">${d.getDate()}</span><i class="${has.has(k)?'has':''}"></i>
           </button>`; }).join('')}
         </div>
+        <button class="round sm" data-act="week" data-d="7" aria-label="Semaine suivante">${I.right}</button>
       </section>
-      <div class="row" style="padding:6px 6px 0">
-        <b style="font-size:17px;text-transform:capitalize">${label}</b><span class="spacer"></span>
-        <span style="color:var(--muted);font-size:14px">${list.length ? `${list.length} session${list.length>1?'s':''} · ${fmtDur(dayTotal)}` : ''}</span>
+      ${!isToday ? `<button class="link back-today" data-act="day" data-k="${todayK}">Revenir à aujourd'hui</button>` : ''}
+      ${timer}
+      <div class="row list-head">
+        <b>${list.length ? `${list.length} session${list.length>1?'s':''}` : 'Sessions'}</b><span class="spacer"></span>
+        <button class="link" data-act="add-entry">+ Ajouter à la main</button>
       </div>
+      <div class="stack">
       ${list.length ? list.map((e,i) => { const c = client(e.clientId); return `
         <div class="entry pop" style="--c:${c.color};animation-delay:${.1+i*.04}s">
           <div class="em">${esc(c.emoji)}</div>
-          <div style="min-width:0"><div class="t">${esc(e.task)}</div><div class="s">${esc(c.name)}${esc(catLabel(e))} · ${hhmm(e.start)} → ${hhmm(e.end)}</div></div>
+          <div style="min-width:0"><div class="t">${esc(e.task)}</div><div class="s">${esc(c.name)}${esc(catLabel(e))} · ${e.noTime ? 'ajouté à la main' : `${hhmm(e.start)} → ${hhmm(e.end)}`}</div></div>
           <div class="dur">${fmtDur(dur(e))}</div>
           <div class="acts">
             <button class="ib" data-act="edit-entry" data-id="${e.id}" aria-label="Modifier">${I.edit}</button>
             <button class="ib dark" data-act="restart" data-id="${e.id}" aria-label="Relancer">${I.play}</button>
           </div>
-        </div>`; }).join('') : `<div class="empty"><span class="big">🌱</span>Rien ici pour l'instant.<br>Lance le chrono ou ajoute du temps à la main.</div>`}
+        </div>`; }).join('') : `<div class="empty"><span class="big">🌱</span>Rien ce jour-là pour l'instant.</div>`}
+      </div>
     </div>
-  </section>`;
+    ${viewStats()}
+  </div>`;
 }
 
 function viewClients(){
@@ -626,7 +741,7 @@ function viewRecap(){
 function tick(){
   const r = state.running;
   document.querySelectorAll('[data-live="run"]').forEach(el => el.textContent = r ? fmtClock(Date.now() - r.start) : '00:00:00');
-  document.querySelectorAll('[data-live="today"]').forEach(el => el.textContent = fmtDur(todayMs()));
+  document.querySelectorAll('[data-live="day"]').forEach(el => el.textContent = fmtDur(dayMs(ui.day)));
   document.title = r ? `${fmtClock(Date.now()-r.start)} · ${r.task}` : 'Tempo · le suivi du temps qui donne envie';
 }
 setInterval(tick, 1000);
@@ -675,12 +790,15 @@ function entryModal(e){
     if (dayKey(d) !== dayKey(end)) { end.setTime(d.getTime()); end.setHours(12,0,0,0); }
     return {clientId:ui.client || state.clients[0]?.id, cat:ui.cat, task:'', start:end.getTime()-60*MIN, end:end.getTime()};
   })();
-  window._em = {id:e ? e.id : '', clientId:base.clientId, cat:base.cat||'', task:base.task, date:dayKey(base.start), s:hhmm(base.start), e:hhmm(base.end)};
+  const mins = Math.round((base.end - base.start)/MIN);
+  window._em = {id:e ? e.id : '', clientId:base.clientId, cat:base.cat||'', task:base.task, date:dayKey(base.start), s:hhmm(base.start), e:hhmm(base.end),
+    mode: e ? (e.noTime ? 'dur' : 'time') : (localStorage.getItem('tempo-add-mode') || 'dur'), h:Math.floor(mins/60), mn:mins%60};
   reopenEntry();
 }
 function snapEntry(){ // garde ce qui a été tapé avant d'ouvrir une autre fenêtre
   const m = window._em; if (!m || !$('#m-task')) return;
-  m.task = $('#m-task').value; m.date = $('#m-date').value; m.s = $('#m-start').value; m.e = $('#m-end').value;
+  m.task = $('#m-task').value; m.date = $('#m-date').value;
+  if (m.mode === 'time'){ m.s = $('#m-start').value; m.e = $('#m-end').value; } else { m.h = $('#m-h').value; m.mn = $('#m-mn').value; }
 }
 function reopenEntry(){
   const m = window._em, isNew = !m.id;
@@ -692,12 +810,18 @@ function reopenEntry(){
     <div class="pick light" id="m-clients">${state.clients.map(c => `<button style="--c:${c.color}" class="${c.id===m.clientId?'on':''}" data-act="m-pick" data-id="${c.id}"><span class="em">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}</div>
     <span class="lbl">Catégorie</span>
     <div id="m-cats">${catPick(state.clients.find(c => c.id === m.clientId), m.cat, 'm-cat', true)}</div>
-    <span class="lbl">Jour, début et fin</span>
-    <div class="g3">
+    <div class="row" style="margin:16px 0 8px"><span class="lbl" style="margin:0">Temps passé</span><span class="spacer"></span>
+      <div class="seg"><button class="${m.mode==='dur'?'on':''}" data-act="m-mode" data-v="dur">Durée</button><button class="${m.mode==='time'?'on':''}" data-act="m-mode" data-v="time">Début et fin</button></div></div>
+    ${m.mode === 'time' ? `<div class="g3">
       <input class="field light" type="date" id="m-date" value="${esc(m.date)}">
       <input class="field light" type="time" id="m-start" value="${esc(m.s)}">
       <input class="field light" type="time" id="m-end" value="${esc(m.e)}">
+    </div>` : `<div class="g2">
+      <input class="field light" type="date" id="m-date" value="${esc(m.date)}" style="grid-column:1/-1">
+      <label class="field light dur"><input id="m-h" type="number" inputmode="numeric" min="0" max="23" value="${esc(m.h)}"><span>h</span></label>
+      <label class="field light dur"><input id="m-mn" type="number" inputmode="numeric" min="0" max="59" step="5" value="${esc(m.mn)}"><span>min</span></label>
     </div>
+    <div class="pick light quick">${[15,30,45,60,90,120,180].map(q => `<button data-act="m-quick" data-v="${q}">${q < 60 ? q+' min' : fmtDur(q*MIN).replace(' 00','')}</button>`).join('')}</div>`}
     <div class="row" style="margin-top:24px">
       ${isNew ? '' : `<button class="ib" style="background:var(--bg)" data-act="del-entry" data-id="${m.id}" aria-label="Supprimer">${I.trash}</button>`}
       <span class="spacer"></span>
@@ -768,7 +892,8 @@ function download(name, text, type){
 
 const A = {
   nav: d => { ui.view = d.v; window.scrollTo({top:0, behavior:'smooth'}); render(); },
-  pick: d => { if (ui.client !== d.id) ui.cat = ''; ui.client = d.id; render(); },
+  pick: d => { if (ui.client !== d.id) ui.cat = ''; ui.client = d.id; ui.dd = false; render(); },
+  dd: () => { ui.dd = !ui.dd; render(); },
   'pick-cat': d => { ui.cat = d.v; render(); },
   'add-cat': d => {
     const then = d.then, cid = d.id;
@@ -816,21 +941,33 @@ const A = {
     window._em.clientId = d.id; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
     $('#m-cats').innerHTML = catPick(state.clients.find(c => c.id === d.id), window._em.cat, 'm-cat', true);
   },
+  'm-mode': d => { snapEntry(); window._em.mode = d.v; reopenEntry(); },
+  'm-quick': d => { const q = Number(d.v); $('#m-h').value = Math.floor(q/60); $('#m-mn').value = q % 60; },
   'm-cat': (d, el) => { window._em.cat = d.v; el.parentElement.querySelectorAll('button[data-act=m-cat]').forEach(b => b.classList.toggle('on', b === el)); },
   'save-entry': d => {
     const task = $('#m-task').value.trim() || 'Sans titre';
-    const date = $('#m-date').value, s = $('#m-start').value, e = $('#m-end').value;
-    if (!date || !s || !e || !window._em.clientId) return toast('Il manque une info 🙈');
-    const start = new Date(`${date}T${s}`).getTime();
-    let end = new Date(`${date}T${e}`).getTime();
-    if (end <= start) end += 864e5; // passe minuit
+    const date = $('#m-date').value, timed = window._em.mode === 'time';
+    let start, end;
+    if (timed){
+      const s = $('#m-start').value, e = $('#m-end').value;
+      if (!date || !s || !e || !window._em.clientId) return toast('Il manque une info 🙈');
+      start = new Date(`${date}T${s}`).getTime();
+      end = new Date(`${date}T${e}`).getTime();
+      if (end <= start) end += 864e5; // passe minuit
+    } else {
+      const mins = (Number($('#m-h').value) || 0) * 60 + (Number($('#m-mn').value) || 0);
+      if (!date || !mins || !window._em.clientId) return toast('Indique une durée 🙈');
+      start = new Date(`${date}T12:00`).getTime(); end = start + mins*MIN; // durée seule : pas d'horaire
+    }
+    localStorage.setItem('tempo-add-mode', window._em.mode);
     const cat = window._em.cat || '';
-    if (d.id){ Object.assign(state.entries.find(x => x.id === d.id), {task, cat, clientId:window._em.clientId, start, end}); }
-    else state.entries.push({id:uid(), clientId:window._em.clientId, cat, task, start, end});
+    const noTime = !timed;
+    if (d.id){ Object.assign(state.entries.find(x => x.id === d.id), {task, cat, clientId:window._em.clientId, start, end, noTime}); }
+    else state.entries.push({id:uid(), clientId:window._em.clientId, cat, task, start, end, noTime});
     ui.day = date; save(); closeModal(); render(); toast(`Enregistré : ${fmtDur(end-start)} ✨`);
   },
   'del-entry': d => { state.entries = state.entries.filter(x => x.id !== d.id); save(); closeModal(); render(); toast('Supprimé'); },
-  'new-client': () => clientModal(),
+  'new-client': () => { ui.dd = false; clientModal(); },
   'edit-client': d => clientModal(state.clients.find(x => x.id === d.id)),
   'c-color': (d, el) => { window._cm.color = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
   'c-emoji': (d, el) => { window._cm.emoji = d.v; el.parentElement.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); },
@@ -864,6 +1001,7 @@ const A = {
   'close-bg': (d, el, ev) => { if (ev.target === el) closeModal(); },
 };
 document.addEventListener('click', ev => {
+  if (ui.dd && !ev.target.closest('.dd')) { ui.dd = false; render(); }
   const el = ev.target.closest('[data-act]'); if (!el) return;
   const fn = A[el.dataset.act]; if (fn) fn(el.dataset, el, ev);
 });
@@ -885,7 +1023,7 @@ normalize();
   ev.target.value = '';
 });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') closeModal();
+  if (ev.key === 'Escape') { closeModal(); if (ui.dd) { ui.dd = false; render(); } }
   if (ev.key === 'Enter' && ev.target.id === 'draft') A.start();
   if (ev.key === 'Enter' && ev.target.id === 'c-newcat') A['c-addcat']();
   if (ev.key === 'Enter' && ev.target.id === 'cat-name') document.querySelector('[data-act=save-cat]')?.click();
@@ -896,9 +1034,11 @@ function loadScript(src){
   return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
 }
 function renderAccount(){
-  const el = $('#account'); if (!el) return;
-  if (!cloud.on || !cloud.sb){ el.innerHTML = ''; return; }
-  el.innerHTML = cloud.user
+  for (const el of [$('#account'), $('#account2')]) if (el) el.innerHTML = accountHtml();
+}
+function accountHtml(){
+  if (!cloud.on || !cloud.sb) return '';
+  return cloud.user
     ? `<button class="round acct" data-act="account" aria-label="Mon compte" title="Mon compte">${esc((cloud.user.email||'?')[0].toUpperCase())}<i class="${cloud.status}"></i></button>`
     : `<button class="btn white sm" data-act="login">Se connecter</button>`;
 }
